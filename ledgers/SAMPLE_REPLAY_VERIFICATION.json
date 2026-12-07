@@ -1,0 +1,129 @@
+{
+  "scope": "Five-sample Layer-3 cold dual-replay verification from unpacked release archive (zero solver calls; no face_cache pre-populated). Other historical receipt families were not re-run in this sample check.",
+  "utc": "2026-12-07T17:56:31Z",
+  "python_environment": {
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "clarabel_import_only": "0.11.1"
+  },
+  "release_archive_parts_sha256": {
+    "thomson-n11-certificates-v1.0.tar.gz.part_aa": "ce5387d05fca5bfffa68f4e1f7e69901b8a88235a9436c598aedbd213079205d",
+    "thomson-n11-certificates-v1.0.tar.gz.part_ab": "d401d933a4cae579fd9d078c707c695c9b39e7bd60740be22a5d0fb2eed773ac",
+    "thomson-n11-certificates-v1.0.tar.gz.part_ac": "a554903cac234dc380be70911df0a956916abc06a0196453e605a582468123a2",
+    "thomson-n11-certificates-v1.0.tar.gz.part_ad": "46a65051bb001eaac7f59de2c5e4db256594a64f76ae1f33583af6c2a4351ac3"
+  },
+  "samples": [
+    {
+      "family": "G724_plain_energy_Sliver_E1",
+      "command": "python3 -B data/side_experiments/n11_main_gemini_exact_handoff_20261203/angle_t2/dispatch.py terminal_replay.py 724 data/side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/certs/Sliver_E1/ENERGY_1a7b2bdeb5ea.npz REPLAY_SAMPLE_E1 energy",
+      "witness_npz": "side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/certs/Sliver_E1/ENERGY_1a7b2bdeb5ea.npz",
+      "witness_sha256": "d30b2a40ce3b72b427a2d15738bce47a9c337fc29aa94f3b486d43d4a7386895",
+      "original_receipt": "side_experiments/n11_main_gemini_exact_handoff_20261203/terminal_inputs/G724F_Sliver_E1_ENERGY_d30b2a40ce_PHYSICAL.json",
+      "original_receipt_sha256": "7c28d78e042acfcb9860d28543dc8a230e73d43ef208cb646d2441e6a9698fb8",
+      "metric": "signed_lower",
+      "original_signed_lower": "10153761602587697/250000000000000",
+      "reproduced_signed_lower": "10153761602587697/250000000000000",
+      "original_zero_objective_lower": "-377070084675829/50000000000000",
+      "reproduced_zero_objective_lower": "-377070084675829/50000000000000",
+      "exact_match": true,
+      "E_minus_U_exact": "18595902160171/1000000000000000",
+      "wall_seconds": 98.134
+    },
+    {
+      "family": "G724_lin_energy_CaseA_H01_LLLLLL",
+      "command": "python3 -B data/side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/g724_lin_exact.py data/side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/certs/CaseA_H01_E7_lo/TL_LLLLLL_6144683b1675.npz REPLAY_SAMPLE_LIN energy",
+      "witness_npz": "side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/certs/CaseA_H01_E7_lo/TL_LLLLLL_6144683b1675.npz",
+      "witness_sha256": "d6dda172647e6fd884a87ac3fc3bfa259e6f76a721743e55207ff700799ce0e0",
+      "original_receipt": "side_experiments/n11_main_gemini_exact_handoff_20261203/terminal_inputs/G724FL_CaseA_H01_E7_lo_TLLLLLL_ENERGY_d6dda17264_PHYSICAL.json",
+      "original_receipt_sha256": "79c4d8710965a9403004503230c1e29e625d6feb4ff945a7a01e393ad7dcb06e",
+      "metric": "signed_lower",
+      "original_signed_lower": "40616127429921133/1000000000000000",
+      "reproduced_signed_lower": "40616127429921133/1000000000000000",
+      "original_zero_objective_lower": "-43205612030869/7812500000000",
+      "reproduced_zero_objective_lower": "-43205612030869/7812500000000",
+      "exact_match": true,
+      "E_minus_U_exact": "4919230432629/250000000000000",
+      "wall_seconds": 57.374
+    },
+    {
+      "family": "G726_energy_Case_A_D0_R2",
+      "command": "python3 -B data/side_experiments/n11_main_gemini_exact_handoff_20261203/angle_t2/dispatch.py terminal_replay.py 726 data/side_experiments/n11_new_tools_20261202_core6_obbt_closure/G726_R51.50/cascade_cut+0.0000/Case_A/certs_leaves/cert_G726_Case_A_D0_R2.npz REPLAY_SAMPLE_G726 energy",
+      "witness_npz": "side_experiments/n11_new_tools_20261202_core6_obbt_closure/G726_R51.50/cascade_cut+0.0000/Case_A/certs_leaves/cert_G726_Case_A_D0_R2.npz",
+      "witness_sha256": "089fbd096dadc40fd5f7e5dc14edd3086bf81ea11c5103f9da37986d25104d97",
+      "original_receipt": "side_experiments/n11_claude_shell_exact_20261122/fresh_pieces_20261204/g726_staged_store/terminal_inputs/G726C_089fbd096dadc40fd5f7e5dc_ENERGY_PHYSICAL.json",
+      "original_receipt_sha256": "e15196c1e8144db3450456d5a9614583201ab92b2c9a1c14edd03db59dfccf8e",
+      "metric": "signed_lower",
+      "original_signed_lower": "20298619794492361/500000000000000",
+      "reproduced_signed_lower": "20298619794492361/500000000000000",
+      "original_zero_objective_lower": "-434680198995841/100000000000000",
+      "reproduced_zero_objective_lower": "-434680198995841/100000000000000",
+      "exact_match": true,
+      "E_minus_U_exact": "157816158821/200000000000000",
+      "wall_seconds": 33.219
+    },
+    {
+      "family": "Active_G426_energy_Sliver_E3_LR",
+      "command": "python3 -B data/side_experiments/n11_main_gemini_exact_handoff_20261203/angle_t2/dispatch.py terminal_replay.py 426 data/side_experiments/n11_claude_shell_exact_20261122/g426_e3_fresh_20261204/certs/G426_E3_LR_energy.npz REPLAY_SAMPLE_G426 energy",
+      "witness_npz": "side_experiments/n11_claude_shell_exact_20261122/g426_e3_fresh_20261204/certs/G426_E3_LR_energy.npz",
+      "witness_sha256": "3c061a23bbd9ee25297bdd7234bd61fbf5512f1d85a38b28c70a6ca09503f0fb",
+      "original_receipt": "side_experiments/n11_main_gemini_exact_handoff_20261203/terminal_inputs/G426_FRESH_LR_ROOT_3c061a23bb_PHYSICAL.json",
+      "original_receipt_sha256": "000ac1a1ea6c7e193bd10ef6759db191d89f4dc9fa1854aaecd7e8755c120270",
+      "metric": "signed_lower",
+      "original_signed_lower": "40596611186452427/1000000000000000",
+      "reproduced_signed_lower": "40596611186452427/1000000000000000",
+      "original_zero_objective_lower": "-2867357092876949/500000000000000",
+      "reproduced_zero_objective_lower": "-2867357092876949/500000000000000",
+      "exact_match": true,
+      "E_minus_U_exact": "16067826181/100000000000000",
+      "wall_seconds": 43.172
+    },
+    {
+      "family": "Root_Band2_pure_22_24_all_5_controls",
+      "command": "python3 -B scripts/replay_samples.py --sample band2",
+      "witness_npz": "side_experiments/n11_claude_shell_exact_20261122/root_low_20261204/work/pure_22_24/Bp0..Bp4.npz",
+      "witness_sha256": {
+        "Bp0.npz": "116786e6bbf800613ef49c4287c278378a31a195c4b7379ce7c57ffa44f1ac81",
+        "Bp1.npz": "1cc5ced213f1abe93b67e88307a3f7318b0248152fb4d4a4833a77716dce291c",
+        "Bp2.npz": "2cc5586203748eeed05cfcb72054154db7854982eb444e640f69805abd05151e",
+        "Bp3.npz": "756ecaa4e552fde154799a2cb8505b3fd2c86e1348c29dfd7980c3ce09b12476",
+        "Bp4.npz": "313ccaa929393b923f35211c64042eab3a30d1ea0c5211a0ed551b6a465c905e"
+      },
+      "original_receipt": "side_experiments/n11_claude_shell_exact_20261122/root_low_20261204/work/pure_22_24/EXACT_96.json",
+      "original_receipt_sha256": "faf89f32e6144a0276e58e275a19d7c2cd2b0e931e11385a2926a848174fa114",
+      "metric": "ordinary_E_minus_U (min over 5 Bernstein controls * a^2)",
+      "original_ordinary_E_minus_U": "240022675825591281599832741868428593226057025864623872963579411907033317400599115314553963324747/10485760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "reproduced_ordinary_E_minus_U": "240022675825591281599832741868428593226057025864623872963579411907033317400599115314553963324747/10485760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "controls": {
+        "0": {
+          "original_normalized": "8069309002611935068250409832053176324271205157069017454272158413594179597/10485760000000000000000000000000000000000000000000000000000000000000000000000",
+          "reproduced_normalized": "8069309002611935068250409832053176324271205157069017454272158413594179597/10485760000000000000000000000000000000000000000000000000000000000000000000000",
+          "exact_match": true
+        },
+        "1": {
+          "original_normalized": "338309604112179893988022705405096778981184077288540762625027492550340579/327680000000000000000000000000000000000000000000000000000000000000000000000",
+          "reproduced_normalized": "338309604112179893988022705405096778981184077288540762625027492550340579/327680000000000000000000000000000000000000000000000000000000000000000000000",
+          "exact_match": true
+        },
+        "2": {
+          "original_normalized": "3762917355815780678099618492458268089382439709420987638061402482141435479/7864320000000000000000000000000000000000000000000000000000000000000000000000",
+          "reproduced_normalized": "3762917355815780678099618492458268089382439709420987638061402482141435479/7864320000000000000000000000000000000000000000000000000000000000000000000000",
+          "exact_match": true
+        },
+        "3": {
+          "original_normalized": "4959146195059203551247357244684143648051096442058506755503411342733945403/10485760000000000000000000000000000000000000000000000000000000000000000000000",
+          "reproduced_normalized": "4959146195059203551247357244684143648051096442058506755503411342733945403/10485760000000000000000000000000000000000000000000000000000000000000000000000",
+          "exact_match": true
+        },
+        "4": {
+          "original_normalized": "6132284036076192491911660453523828182740656720643616723916669531133242097/10485760000000000000000000000000000000000000000000000000000000000000000000000",
+          "reproduced_normalized": "6132284036076192491911660453523828182740656720643616723916669531133242097/10485760000000000000000000000000000000000000000000000000000000000000000000000",
+          "exact_match": true
+        }
+      },
+      "exact_match": true,
+      "E_minus_U_exact": "240022675825591281599832741868428593226057025864623872963579411907033317400599115314553963324747/10485760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "wall_seconds": 25.049
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+name = "ThomsonN11"
+version = "1.0.0"
+defaultTargets = ["ThomsonN11"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "5e932f97dd25535344f80f9dd8da3aab83df0fe6"
+
+[[lean_lib]]
+name = "ThomsonN11"
+srcDir = "src"
+roots = [
+  "ArchiveRoot", "BoxRootSoundness", "CapChain", "EnergyMinimizerExists",
+  "EnergySymmetry", "FirstVariationLinear", "FormalSpec", "GaugeFrame",
+  "GaugeFrameEstimate", "GaugeFrameEstimateWide", "GlobalAssembly", "GlobalAssemblyTriangulated",
+  "GlobalGeometry", "GlobalHandoff", "GraphDistance", "HullEdge",
+  "HybridRoot", "IntervalJetConvex", "IntervalJetCore", "IntervalJetRoot",
+  "IntervalJetShell", "IntervalJetShellCore", "IntervalJetSoundA", "IntervalJetSoundB",
+  "IntervalJetSoundC", "IntervalJetSoundD", "IntervalJetSoundE", "LocalTaylor",
+  "MidpointGeometry", "MinimizerStationary", "N11ChartAdmissibility", "N11ChartCoverage",
+  "N11ChartCoverageWide", "N11ChartData", "N11ChartFirstDerivative", "N11GaugeCompleteness",
+  "N11LocalBasin", "N11LocalBridge", "N11OuterJets", "N11OuterKernelB1",
+  "N11OuterKernelB2", "N11OuterKernelB3", "N11OuterKernelB4", "N11OuterKernelB5",
+  "N11OuterKernelB6", "N11OuterKernelM", "N11OuterKernelV1", "N11OuterKernelV2",
+  "N11OuterKernelV3", "N11OuterKernelV4", "N11OuterTheorem", "N11RootBridgeA",
+  "N11RootBridgeB", "N11RootData", "N11RootEnergy", "N11RootFacts",
+  "N11RootJets", "N11RootKernelA", "N11RootKernelB1", "N11RootKernelB2",
+  "N11RootKernelB3", "N11RootKernelB4", "N11RootKernelB5", "N11RootKernelB6",
+  "N11RootKernelM", "N11RootKernelV1", "N11RootKernelV2", "N11RootKernelV3",
+  "N11RootKernelV4", "N11RootTheorem", "N11ShellChart", "N11ShellChartData",
+  "NormalizedSphereChart", "PairDotGeometry", "PairDotTaylor", "PairTangentMinorant",
+  "PhysicalRootHandoff", "RadiusCover", "RootShellCover", "RootUnique",
+  "SphereAngle", "SphereStationarity"
+]
+globs = [
+  "ArchiveRoot", "BoxRootSoundness", "CapChain", "EnergyMinimizerExists",
+  "EnergySymmetry", "FirstVariationLinear", "FormalSpec", "GaugeFrame",
+  "GaugeFrameEstimate", "GaugeFrameEstimateWide", "GlobalAssembly", "GlobalAssemblyTriangulated",
+  "GlobalGeometry", "GlobalHandoff", "GraphDistance", "HullEdge",
+  "HybridRoot", "IntervalJetConvex", "IntervalJetCore", "IntervalJetRoot",
+  "IntervalJetShell", "IntervalJetShellCore", "IntervalJetSoundA", "IntervalJetSoundB",
+  "IntervalJetSoundC", "IntervalJetSoundD", "IntervalJetSoundE", "LocalTaylor",
+  "MidpointGeometry", "MinimizerStationary", "N11ChartAdmissibility", "N11ChartCoverage",
+  "N11ChartCoverageWide", "N11ChartData", "N11ChartFirstDerivative", "N11GaugeCompleteness",
+  "N11LocalBasin", "N11LocalBridge", "N11OuterJets", "N11OuterKernelB1",
+  "N11OuterKernelB2", "N11OuterKernelB3", "N11OuterKernelB4", "N11OuterKernelB5",
+  "N11OuterKernelB6", "N11OuterKernelM", "N11OuterKernelV1", "N11OuterKernelV2",
+  "N11OuterKernelV3", "N11OuterKernelV4", "N11OuterTheorem", "N11RootBridgeA",
+  "N11RootBridgeB", "N11RootData", "N11RootEnergy", "N11RootFacts",
+  "N11RootJets", "N11RootKernelA", "N11RootKernelB1", "N11RootKernelB2",
+  "N11RootKernelB3", "N11RootKernelB4", "N11RootKernelB5", "N11RootKernelB6",
+  "N11RootKernelM", "N11RootKernelV1", "N11RootKernelV2", "N11RootKernelV3",
+  "N11RootKernelV4", "N11RootTheorem", "N11ShellChart", "N11ShellChartData",
+  "NormalizedSphereChart", "PairDotGeometry", "PairDotTaylor", "PairTangentMinorant",
+  "PhysicalRootHandoff", "RadiusCover", "RootShellCover", "RootUnique",
+  "SphereAngle", "SphereStationarity", "census_bridge.+", "familyA.+"
+]

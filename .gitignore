@@ -1,0 +1,21 @@
+# Lean 4 build artifacts
+lean/.lake/
+*.olean
+*.ilean
+*.c
+*.trace
+
+# Rust build artifacts
+rust-verifier/target/
+
+# Downloaded / unpacked large certificate archive
+data/
+*.tar.gz
+*.tar.gz.part_*
+*.tar.zst
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store

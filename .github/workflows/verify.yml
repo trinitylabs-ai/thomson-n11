@@ -1,0 +1,42 @@
+name: Verify N=11 Thomson Global Optimality Proof
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-exact-verifier:
+    name: Pure-Rust Structural, Partition, Q=2^72 Tree & SHA Verifier (Layer 2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust-verifier
+      - name: Fetch SHA-256-Pinned Certificate Archive
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/fetch_certificates.sh
+      - name: Run Pure-Rust Structural, Partition, Q=2^72 Tree & SHA Verifier
+        run: cargo run --release --manifest-path rust-verifier/Cargo.toml -- all data/side_experiments
+
+  lean4-kernel-audit:
+    name: Lean 4.29.1 Kernel Build & Standard-Axiom Audit
+    runs-on: ubuntu-latest
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          test: false
+      - name: Verify Top-Level Theorems & Standard Axioms Only
+        run: bash scripts/check_axioms.sh
