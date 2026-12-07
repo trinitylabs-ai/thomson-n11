@@ -20,6 +20,7 @@ We gratefully acknowledge foundational mathematical literature, general-purpose 
 
 ### Classical & Mathematical Foundations
 * **J. J. Thomson (1904),** *"On the structure of the atom,"* Phil. Mag. **7**(39), 237–265 — formulation of the minimum-energy `N`-charge problem on `S²`.
+* **V. A. Yudin (1992),** *"Minimum potential energy of a point system of charges,"* Discrete Math. Appl. **3**(1), 75–81 — analytical global optimality proof for `N = 6` (regular octahedron).
 * **N. N. Andreev (1996),** *"An extremal property of the icosahedron,"* East J. Approx. **2**(4), 459–462 — analytical global optimality proof for `N = 12`.
 * **H. Cohn & A. Kumar (2007),** *"Universally optimal distribution of points on spheres,"* J. Amer. Math. Soc. **20**(1), 99–148 — linear programming bounds for spherical potentials.
 * **C. Bachoc & F. Vallentin (2008),** *"New upper bounds for kissing numbers from semidefinite programming,"* J. Amer. Math. Soc. **21**(3), 909–924; **D. de Laat (2016, 2020)** — three-point and `k`-point semidefinite programming hierarchies on `S²`.
@@ -28,7 +29,9 @@ We gratefully acknowledge foundational mathematical literature, general-purpose 
 
 ### Prior Computer-Assisted & Lean 4 Thomson Proofs
 * **`N = 7` (`huwngtran/thomson-n7-lean`, Vals AI, 2026):** Multi-agent Lean 4 formalization proving global optimality of the pentagonal bipyramid using three-point SDP, rational `LDLᵀ` PSD certificates, and Bernstein polynomial bounds.
-* **`N = 8` (L. Kryvonos, F. Liehr, & R. Taylor, 2026, `arXiv:2609.22077`; J. Tooby-Smith & A. Zughaid, `Thomson-N-8-Warrant`, 2026):** Computer-assisted proof and Lean 4 formalization for 8 points on the sphere.
+* **`N = 8` (L. Kryvonos, F. Liehr, & R. Taylor, 2026, `arXiv:2609.22077`; J. Tooby-Smith & A. Zughaid, `Thomson-N-8-Warrant`, 2026):** Computer-assisted proof and Lean 4 formalization for 8 points on the sphere (square antiprism).
+* **`N = 9` (A. Karthigeyan, `aravindkarthigeyan/thomson-n9-lean`, 2026; K. Xie, *"Exact certification of irrational global minimizers from inexact sum-of-squares certificates,"* 2026):** Lean 4 formalizations proving global optimality and uniqueness of the tricapped trigonal prism (`D₃ₕ`).
+* **`N = 10` (P. Graham, *"The Thomson problem for N = 10,"* Hexagon Math, 2026; K. Xie, *"Exact certification of irrational global minimizers from inexact sum-of-squares certificates,"* 2026):** Lean 4 formalizations proving global optimality and uniqueness of the bicapped square antiprism (`D₄d`).
 
 ### General Software & Solvers Used in Certificate Discovery
 * **Lean 4 (`v4.29.1`) & Mathlib4** — interactive theorem prover and mathematical library used for kernel formalization.
