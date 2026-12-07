@@ -27,11 +27,12 @@ We gratefully acknowledge foundational mathematical literature, general-purpose 
 * **R. E. Schwartz (2013),** *"The five-electron case of Thomson's problem,"* Exp. Math. **22**(2), 157–186 — computer-assisted spatial subdivision proof for `N = 5`.
 * **H. Peyrl & P. A. Parrilo (2008),** *"Computing sum of squares decompositions with rational coefficients,"* Theor. Comput. Sci. **409**(2), 269–281 — exact rational rounding of numeric SDP duals.
 
-### Prior Computer-Assisted & Lean 4 Thomson Proofs
+### Prior & Concurrent Computer-Assisted & Lean 4 Thomson Proofs
 * **`N = 7` (`huwngtran/thomson-n7-lean`, Vals AI, 2026):** Multi-agent Lean 4 formalization proving global optimality of the pentagonal bipyramid using three-point SDP, rational `LDLᵀ` PSD certificates, and Bernstein polynomial bounds.
-* **`N = 8` (L. Kryvonos, F. Liehr, & R. Taylor, 2026, `arXiv:2609.22077`; J. Tooby-Smith & A. Zughaid, `Thomson-N-8-Warrant`, 2026):** Computer-assisted proof and Lean 4 formalization for 8 points on the sphere (square antiprism).
+* **`N = 8` (L. Kryvonos, L. Liehr, & M. A. Taylor, 2026, `arXiv:2609.22077`; J. Tooby-Smith & A. Zughaid, `Thomson-N-8-Warrant`, 2026):** Computer-assisted proof and Lean 4 formalization for 8 points on the sphere (square antiprism).
 * **`N = 9` (A. Karthigeyan, `aravindkarthigeyan/thomson-n9-lean`, 2026; K. Xie, *"Exact certification of irrational global minimizers from inexact sum-of-squares certificates,"* 2026):** Lean 4 formalizations proving global optimality and uniqueness of the tricapped trigonal prism (`D₃ₕ`).
 * **`N = 10` (P. Graham, *"The Thomson problem for N = 10,"* Hexagon Math, 2026; K. Xie, *"Exact certification of irrational global minimizers from inexact sum-of-squares certificates,"* 2026):** Lean 4 formalizations proving global optimality and uniqueness of the bicapped square antiprism (`D₄d`).
+* **`N = 11` (L. Liehr, `lukasliehr/Thomson-11-Points`, 2026):** Lean 4 formalization for 11 points on the sphere (edge-contracted icosahedron; see also `lukasliehr/Thomson-13-Points` and `lukasliehr/Thomson-14-Points` for `N = 13, 14`).
 
 ### General Software & Solvers Used in Certificate Discovery
 * **Lean 4 (`v4.29.1`) & Mathlib4** — interactive theorem prover and mathematical library used for kernel formalization.
