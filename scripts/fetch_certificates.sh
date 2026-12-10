@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Stream-download, SHA-256-verify, and unpack the exact certificate bundle from GitHub Releases
-# directly into `data/` without storing the ~6.0 GiB compressed archive on disk alongside `data/`.
+# directly into `data/` without storing the compressed archive twice on disk alongside `data/`.
 # If any download, extraction, or SHA-256 check fails, `data/` is immediately deleted and exit code 1 is returned.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="${GITHUB_REPO:-trinitylabs-ai/thomson-n11}"
-TAG="${RELEASE_TAG:-v1.0.0}"
+TAG="${RELEASE_TAG:-v1.1.0}"
 SHA_FILE="$ROOT/ledgers/RELEASE_ARCHIVE.sha256"
 
 if [ -d "$ROOT/data/side_experiments" ] && [ -d "$ROOT/data/global_n11" ]; then

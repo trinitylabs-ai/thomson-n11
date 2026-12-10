@@ -1,0 +1,41 @@
+{
+  "package": "ThomsonN11",
+  "utc": "2026-12-11T02:02:21Z",
+  "command": "bash scripts/check_axioms.sh",
+  "lean_version": "Lean (version 4.29.1, arm64-apple-darwin24.6.0, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "lean_toolchain": "leanprover/lean4:v4.29.1",
+  "mathlib4_revision": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
+  "lake_build_jobs": 8398,
+  "exit_code": 0,
+  "audited_file": "lean/src/GlobalAssemblyTriangulated.lean",
+  "allowed_standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "forbidden_checks": {
+    "sorryAx": false,
+    "ofReduceBool": false,
+    "trustCompiler": false,
+    "custom_axioms": false
+  },
+  "print_axioms_stdout": [
+    "'Thomson.DelaunayHandoff.Assembly.ExteriorReceipts.toExteriorInputs' depends on axioms: [propext,",
+    " Classical.choice,",
+    " Quot.sound]",
+    "'Thomson.DelaunayHandoff.Assembly.global_from_receipts' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Thomson.DelaunayHandoff.Assembly.global_for_unique_root_from_receipts' depends on axioms: [propext,",
+    " Classical.choice,",
+    " Quot.sound]",
+    "'Thomson.DelaunayHandoff.Assembly.physicalCore_chart_registration' depends on axioms: [propext,",
+    " Classical.choice,",
+    " Quot.sound]",
+    "'Thomson.DelaunayHandoff.Assembly.global_unique_from_receipts' depends on axioms: [propext,",
+    " Classical.choice,",
+    " Quot.sound]",
+    "'Thomson.DelaunayHandoff.Assembly.global_unique_for_unique_root_from_receipts' depends on axioms: [propext,",
+    " Classical.choice,",
+    " Quot.sound]",
+    "=== [PASS] All Lean 4 kernel theorems verified with standard axioms only ==="
+  ]
+}

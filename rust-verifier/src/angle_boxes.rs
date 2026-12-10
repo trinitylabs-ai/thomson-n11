@@ -456,6 +456,57 @@ pub fn tighten(
     Ok(propagate(&y, faces, passes))
 }
 
+/// Multi-leg threshold gate + single propagation pass (`core_parents/graph_pieces.py::gate`).
+pub fn gate_legs(
+    x: &Box55,
+    legs: &[(Pair, String, Rat)],
+    faces: &[[usize; 3]],
+    passes: usize,
+) -> Result<Option<Box55>, String> {
+    let one = Rat::one();
+    let neg_one = -Rat::one();
+    let mut y = *x;
+    for (pair, sense, thresh) in legs {
+        let idx = pair_idx(pair.0, pair.1);
+        if sense == "min" {
+            if thresh > &one {
+                return Ok(None);
+            }
+            let lo_rat = if thresh > &neg_one { thresh.clone() } else { neg_one.clone() };
+            let q = endpoints(&lo_rat, &one)?.0;
+            y[idx].0 = y[idx].0.max(q);
+        } else if sense == "max" {
+            if thresh < &neg_one {
+                return Ok(None);
+            }
+            let hi_rat = if thresh < &one { thresh.clone() } else { one.clone() };
+            let q = endpoints(&neg_one, &hi_rat)?.1;
+            y[idx].1 = y[idx].1.min(q);
+        } else {
+            return Err(format!("bad leg sense: {sense}"));
+        }
+    }
+    for &(l, h) in &y {
+        if l > h {
+            return Ok(None);
+        }
+    }
+    Ok(propagate(&y, faces, passes))
+}
+
+/// Check whether `outer` (`[(Rat, Rat); 55]`) covers `phys` (`[a/Q, b/Q]`).
+pub fn cert_covers_box(outer: &[(Rat, Rat); 55], phys: &Box55) -> bool {
+    let qb = q_big();
+    for i in 0..55 {
+        let a_rat = Rat::new(BigInt::from(phys[i].0), qb.clone());
+        let b_rat = Rat::new(BigInt::from(phys[i].1), qb.clone());
+        if outer[i].0 > a_rat || outer[i].1 < b_rat {
+            return false;
+        }
+    }
+    true
+}
+
 /// Binary split gate `L = {pair <= v}`, `R = {pair >= v}` (`g724_fresh_bb.gate`).
 pub fn gate(
     x: &Box55,

@@ -1,6 +1,6 @@
 [package]
 name = "thomson_n11_verifier"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Independent pure-Rust structural, partition, Q=2^72 tree, grid, and SHA-256 verifier for N=11 Thomson global optimality receipts"
 

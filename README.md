@@ -19,7 +19,7 @@ $$
 
 * **[Proof Idea Summary](docs/PROOF_OVERVIEW.md)** — Quotient-distance partition at `d(p, p*) = 0.74`, near-root shell bands, and exterior 1,249 → 44 Delaunay triangulation closure.
 * **[Proof Architecture & Three-Layer Verification Boundary](PROOF_ARCHITECTURE.md)** — Exact verification scope across the Lean 4.29.1 kernel, Pure-Rust `BigRational` structural/`Q = 2^72` verifier, and zero-solver Python/C++17 dual replay.
-* **[Reproducing Verification & Repository Structure](docs/REPRODUCING.md)** — End-to-end verification (`./scripts/verify_all.sh`), five-sample cold dual replay (`scripts/replay_samples.py`), and directory layout.
+* **[Reproducing Verification & Repository Structure](docs/REPRODUCING.md)** — End-to-end verification (`./scripts/verify_all.sh`), six-sample cold dual replay (`scripts/replay_samples.py`), and directory layout.
 * **[Symmetry & Branching Notes on `G724`](docs/SYMMETRY_NOTES.md)** — `sym_ancestors` audit notes on `G724` and symmetry-preserving OBBT/SDP lessons for `N ≥ 13`.
 * **[Provenance & Literature References](PROVENANCE.md)** — Development timeline, classical references, and prior formalizations.
 * **[License](LICENSE)** — MIT License.

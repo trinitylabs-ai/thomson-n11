@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Standalone Layer-3 cold dual-replay runner for the 5 representative certificate samples:
+"""Standalone Layer-3 cold dual-replay runner for representative certificate samples:
   - `g724-plain` : G724 Sliver_E1 plain energy leaf (`ENERGY_1a7b2bdeb5ea.npz`)
-  - `g724-lin`   : G724 CaseA_H01_E7_lo `lin_root.ip` energy leaf (`TL_LLLLLL_6144683b1675.npz`)
+  - `g724-lin`   : G724 CaseA_H01_E7_lo_best `lin_root.ip` energy leaf (`TL_LLLLLLL_4ea0a39c84f2.npz`)
+  - `gx-g725`    : G725 Case_A_v2sb `gx` compact energy leaf (`T_LLL_20f50a944c80.npz`)
   - `g726`       : G726 Case_A energy leaf (`cert_G726_Case_A_D0_R2.npz`)
   - `g426`       : Active graph G426 Sliver_E3 LR energy leaf (`G426_E3_LR_energy.npz`)
   - `band2`      : Root Band 2 `[0.22, 0.24]` (`pure_22_24`, all 5 Bernstein controls `Bp0..Bp4.npz`)
@@ -47,8 +48,9 @@ def run_graph_case(
         p.unlink(missing_ok=True)
     for p in (hand / "physical_general").glob(f"*{tag}*"):
         p.unlink(missing_ok=True)
-    for p in (claude / "g724_fresh_20261204/linbind").glob(f"*{tag}*"):
-        p.unlink(missing_ok=True)
+    for lb_sub in ("g724_fresh_20261204", "g724_compact_minitest_20261207", "g724_strongbranch_20261208"):
+        for p in (claude / lb_sub / "linbind").glob(f"*{tag}*"):
+            p.unlink(missing_ok=True)
 
     t0 = time.monotonic()
     subprocess.run(cmd, cwd=str(REPO_ROOT), check=True)
@@ -69,8 +71,9 @@ def run_graph_case(
         p.unlink(missing_ok=True)
     for p in (hand / "physical_general").glob(f"*{tag}*"):
         p.unlink(missing_ok=True)
-    for p in (claude / "g724_fresh_20261204/linbind").glob(f"*{tag}*"):
-        p.unlink(missing_ok=True)
+    for lb_sub in ("g724_fresh_20261204", "g724_compact_minitest_20261207", "g724_strongbranch_20261208"):
+        for p in (claude / lb_sub / "linbind").glob(f"*{tag}*"):
+            p.unlink(missing_ok=True)
 
     return {
         "family": family,
@@ -150,7 +153,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--sample",
-        choices=["all", "g724-plain", "g724-lin", "g726", "g426", "band2"],
+        choices=["all", "g724-plain", "g724-lin", "gx-g725", "g726", "g426", "band2"],
         default="all",
     )
     ap.add_argument("--data", type=pathlib.Path, default=REPO_ROOT / "data")
@@ -164,7 +167,7 @@ def main() -> None:
     py = sys.executable
     data_arg = str(data_dir.relative_to(REPO_ROOT)) if data_dir.is_relative_to(REPO_ROOT) else str(data_dir)
     dispatch_s = f"{data_arg}/side_experiments/n11_main_gemini_exact_handoff_20261203/angle_t2/dispatch.py"
-    lin_s = f"{data_arg}/side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/g724_lin_exact.py"
+    lin_s = f"{data_arg}/side_experiments/n11_claude_shell_exact_20261122/g724_compact_minitest_20261207/g724_lin_exact_mt.py"
 
     specs = {
         "g724-plain": (
@@ -184,18 +187,34 @@ def main() -> None:
             "REPLAY_SAMPLE_E1",
         ),
         "g724-lin": (
-            "G724_lin_energy_CaseA_H01_LLLLLL",
+            "G724_lin_energy_CaseA_H01_best_LLLLLLL",
             [
                 py,
                 "-B",
                 lin_s,
-                f"{data_arg}/side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/certs/CaseA_H01_E7_lo/TL_LLLLLL_6144683b1675.npz",
+                f"{data_arg}/side_experiments/n11_claude_shell_exact_20261122/g724_compact_minitest_20261207/certs/CaseA_H01_E7_lo_v2/TL_LLLLLLL_4ea0a39c84f2.npz",
                 "REPLAY_SAMPLE_LIN",
                 "energy",
             ],
-            "side_experiments/n11_claude_shell_exact_20261122/g724_fresh_20261204/certs/CaseA_H01_E7_lo/TL_LLLLLL_6144683b1675.npz",
-            "side_experiments/n11_main_gemini_exact_handoff_20261203/terminal_inputs/G724FL_CaseA_H01_E7_lo_TLLLLLL_ENERGY_d6dda17264_PHYSICAL.json",
+            "side_experiments/n11_claude_shell_exact_20261122/g724_compact_minitest_20261207/certs/CaseA_H01_E7_lo_v2/TL_LLLLLLL_4ea0a39c84f2.npz",
+            "side_experiments/n11_main_gemini_exact_handoff_20261203/terminal_inputs/G724MTL_CaseA_H01_E7_lo_v2_TLLLLLLL_ENERGY_fdf643010a_PHYSICAL.json",
             "REPLAY_SAMPLE_LIN",
+        ),
+        "gx-g725": (
+            "GX_G725_energy_Case_A_v2sb_LLL",
+            [
+                py,
+                "-B",
+                dispatch_s,
+                "terminal_replay.py",
+                "725",
+                f"{data_arg}/side_experiments/n11_claude_shell_exact_20261122/gx_compact_20261208/certs_G725/Case_A_v2sb/T_LLL_20f50a944c80.npz",
+                "REPLAY_SAMPLE_G725",
+                "energy",
+            ],
+            "side_experiments/n11_claude_shell_exact_20261122/gx_compact_20261208/certs_G725/Case_A_v2sb/T_LLL_20f50a944c80.npz",
+            "side_experiments/n11_main_gemini_exact_handoff_20261203/terminal_inputs/G725MTF_Case_A_v2sb_TLLL_ENERGY_9c27f0149d_PHYSICAL.json",
+            "REPLAY_SAMPLE_G725",
         ),
         "g726": (
             "G726_energy_Case_A_D0_R2",
@@ -231,7 +250,7 @@ def main() -> None:
         ),
     }
 
-    order = ["g724-plain", "g724-lin", "g726", "g426", "band2"] if args.sample == "all" else [args.sample]
+    order = ["g724-plain", "g724-lin", "gx-g725", "g726", "g426", "band2"] if args.sample == "all" else [args.sample]
     results = []
     for key in order:
         if key == "band2":
@@ -253,7 +272,7 @@ def main() -> None:
                     h_s, nm_s = ln.split("  ", 1)
                     arch_shas[nm_s] = h_s
         ledger = {
-            "scope": "Five-sample Layer-3 cold dual-replay verification from unpacked release archive (zero solver calls; no face_cache pre-populated). Other historical receipt families were not re-run in this sample check.",
+            "scope": "Six-sample Layer-3 cold dual-replay verification from unpacked release archive (zero solver calls; no face_cache pre-populated). Other historical receipt families were not re-run in this sample check.",
             "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "python_environment": {
                 "python": sys.version.split()[0],

@@ -1,12 +1,12 @@
 # Soundness of Ancestor Symmetry-Restoring Tightening (`sym_ancestors`) on `G724`
 
-This document records the mathematical soundness proof and exact audit scope for the preorder ancestor symmetry-restoring rule (`sym_ancestors`) used in the `G724` branch-and-bound certificates and checked at `Q = 2^72` by [`rust-verifier/src/graphs_all.rs`](../rust-verifier/src/graphs_all.rs) (`replay_g724_fast_tree`).
+This document records the mathematical soundness proof and exact audit scope for the preorder ancestor symmetry-restoring rule (`sym_ancestors`) used in the `G724` and `G725` branch-and-bound certificates and checked at `Q = 2^72` by [`rust-verifier/src/graphs_all.rs`](../rust-verifier/src/graphs_all.rs) (`replay_fast_tree`).
 
-(`sym_closed` is implemented in the verifier state machine but closes **`0`** leaves across all 15 pieces of `G724`, so only `sym_ancestors` participates in the frozen `v1.0.0` proof.)
+(`sym_closed` is implemented in the verifier state machine but closes **`0`** leaves across all `v1.0.0` and `v1.1.0` trees, so only `sym_ancestors` participates in the frozen proofs. In `v1.1.0`, multi-depth `sym_ancestors` with twin-split symmetry restoration is active across `G724` `CaseA_H01_E7_lo_best` (`4` stages), `CaseA_H02_E2_lo_rv` (`5` stages), `CaseA_H05_E0_lo_v2` (`7` stages), and `Sliver_E8_v2` (`7` stages), plus `G725` `Case_A_v2sb` (`2` stages); Section 1 below preserves the original `v1.0.0` 7-stage baseline table, and Theorem 1 in Section 3 proves soundness at arbitrary tree depth and for any `Aut(G)`-invariant competitive graph domain.)
 
 ---
 
-## 1. Exact Scope in the Archived Certificates
+## 1. Exact Scope in the `v1.0.0` Baseline Certificates (Extended in `v1.1.0` to 23 `G724` + 2 `G725` Stages)
 
 Across all 44 Delaunay graphs and all 15 pieces of `G724`, `sym_ancestors` appears in **exactly 7 stages**, restricted to two `Case_A` pieces, and every single stage cites the piece root `""` as its ancestor:
 

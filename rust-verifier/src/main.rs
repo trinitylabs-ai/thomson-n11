@@ -25,7 +25,7 @@ fn main() {
         .unwrap_or_else(|| PathBuf::from("data/side_experiments"));
 
     let t0 = Instant::now();
-    println!("thomson_n11_verifier v1.0.0 — Pure-Rust structural, partition, Q=2^72 tree, grid & SHA-256 verifier");
+    println!("thomson_n11_verifier v1.1.0 — Pure-Rust structural, partition, Q=2^72 tree, grid & SHA-256 verifier");
     println!("side_experiments root: {}", side_dir.display());
 
     let res = match mode {
