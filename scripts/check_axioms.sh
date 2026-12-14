@@ -23,7 +23,8 @@ lake build ThomsonN11
 
 echo "=== Auditing Axioms ([pure_kernel] + [stage1_native_decide]) ==="
 TMP_AUDIT="$(mktemp "${TMPDIR:-/tmp}/thomson_n11_axiom_audit.XXXXXX.lean")"
-trap 'rm -f "$TMP_AUDIT"' EXIT
+TMP_OUT="$(mktemp "${TMPDIR:-/tmp}/thomson_n11_axiom_audit_out.XXXXXX.txt")"
+trap 'rm -f "$TMP_AUDIT" "$TMP_OUT"' EXIT
 
 cat > "$TMP_AUDIT" << 'EOF'
 import GlobalAssemblyTriangulated
@@ -55,12 +56,12 @@ import GlobalAssemblyTriangulated
 #print axioms Thomson.DelaunayHandoff.Assembly.global_unique_for_unique_root_from_receipts
 EOF
 
-OUT="$(lake env lean "$TMP_AUDIT" 2>&1)"
+lake env lean "$TMP_AUDIT" > "$TMP_OUT" 2>&1
 
-AUDIT_OUT="$OUT" python3 - << 'PY'
-import os, re, sys
+AUDIT_OUT_FILE="$TMP_OUT" python3 - << 'PY'
+import os, pathlib, re, sys
 
-out = os.environ["AUDIT_OUT"]
+out = pathlib.Path(os.environ["AUDIT_OUT_FILE"]).read_text(encoding="utf-8")
 if "sorryAx" in out or "declaration uses 'sorry'" in out:
     print("ERROR: sorryAx / sorry detected in Lean output!", file=sys.stderr)
     sys.exit(1)

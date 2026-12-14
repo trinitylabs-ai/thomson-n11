@@ -76,7 +76,7 @@ jobs:
     name: Lean 4.29.1 Stage 2A — Deg78 Angle Grids & CapCeil Windows
     needs: lean-base
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     env:
       LEAN_NUM_THREADS: "1"
     steps:
@@ -114,7 +114,7 @@ jobs:
           lake build +Deg78.Angle78
           lake build +CapCeil.Cap55Win
           lake build +CapCeil.CapHigh
-          lake build +CapCeil.Ceilings
+          LEAN_NUM_THREADS=2 lake build +CapCeil.Ceilings
           cd .lake/build
           tar --zstd -cf /tmp/lean-angle-capceil.tar.zst \
             lib/lean/CapCeil ir/CapCeil \
@@ -209,3 +209,8 @@ jobs:
           tar --zstd -xf /tmp/artifacts/lean-angle-capceil.tar.zst -C lean/.lake/build
           tar --zstd -xf /tmp/artifacts/lean-deg78-sdp.tar.zst -C lean/.lake/build
           bash scripts/check_axioms.sh
+      - name: Cache verified ThomsonN11 build for non-Lean commits
+        uses: actions/cache/save@v4
+        with:
+          path: lean/.lake/build
+          key: thomson-n11-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/src/**/*.lean') }}
