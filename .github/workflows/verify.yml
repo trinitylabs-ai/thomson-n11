@@ -27,16 +27,185 @@ jobs:
       - name: Run Pure-Rust Structural, Partition, Q=2^72 Tree & SHA Verifier
         run: cargo run --release --manifest-path rust-verifier/Cargo.toml -- all data/side_experiments
 
-  lean4-kernel-audit:
-    name: Lean 4.29.1 Kernel Build & Standard-Axiom Audit
+  lean-base:
+    name: Lean 4.29.1 Stage 1 — Core, Track A/B Census & Base Modules
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     env:
       LEAN_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
+      - name: Install elan & Lean 4.29.1 toolchain
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+        working-directory: lean
+      - name: Cache Mathlib packages & precompiled oleans
+        uses: actions/cache@v4
         with:
-          lake-package-directory: lean
-          test: false
-      - name: Verify Top-Level Theorems & Standard Axioms Only
-        run: bash scripts/check_axioms.sh
+          path: lean/.lake/packages
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      - name: Fetch Mathlib cache & build base + Track A/B census
+        working-directory: lean
+        run: |
+          if [ ! -f ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean" ]; then
+            lake exe cache get
+          fi
+          lake build \
+            +RootUnique \
+            +RadiusCover \
+            +PhysicalRootHandoff \
+            +census_bridge.triangulation.Integration \
+            +census_bridge.BoundaryRegistration \
+            +census_bridge.RadiusAttained \
+            +census_bridge.triangulation.Core \
+            +census_bridge.ActivePole \
+            +census_bridge.HullSupportSites \
+            +census_bridge.OneLabel \
+            +Deg78.Core7 \
+            +Deg78.Core8
+          tar --zstd -cf /tmp/lean-base-build.tar.zst -C .lake build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-base-build
+          path: /tmp/lean-base-build.tar.zst
+          retention-days: 2
+
+  lean-angle-capceil:
+    name: Lean 4.29.1 Stage 2A — Deg78 Angle Grids & CapCeil Windows
+    needs: lean-base
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free unused runner SDKs & configure 16 GiB swapfile
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo fallocate -l 16G /swapfile_lean
+          sudo chmod 600 /swapfile_lean
+          sudo mkswap /swapfile_lean
+          sudo swapon /swapfile_lean
+          free -h && df -h
+      - name: Install elan & Lean 4.29.1 toolchain
+        working-directory: lean
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib cache
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake/packages
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: lean-base-build
+          path: /tmp
+      - name: Build Deg78.Angle78 and CapCeil w0..w8
+        working-directory: lean
+        run: |
+          if [ ! -f ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean" ]; then
+            lake exe cache get
+          fi
+          mkdir -p .lake
+          tar --zstd -xf /tmp/lean-base-build.tar.zst -C .lake
+          lake build +Deg78.Angle78
+          lake build +CapCeil.Cap55Win
+          lake build +CapCeil.CapHigh
+          lake build +CapCeil.Ceilings
+          cd .lake/build
+          tar --zstd -cf /tmp/lean-angle-capceil.tar.zst \
+            lib/lean/CapCeil ir/CapCeil \
+            lib/lean/Deg78/Angle78* ir/Deg78/Angle78*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-angle-capceil
+          path: /tmp/lean-angle-capceil.tar.zst
+          retention-days: 2
+
+  lean-deg78-sdp:
+    name: Lean 4.29.1 Stage 2B — Deg78 Pure-Kernel SDP Star Certificates
+    needs: lean-base
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free unused runner SDKs & configure 16 GiB swapfile
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo fallocate -l 16G /swapfile_lean
+          sudo chmod 600 /swapfile_lean
+          sudo mkswap /swapfile_lean
+          sudo swapon /swapfile_lean
+          free -h && df -h
+      - name: Install elan & Lean 4.29.1 toolchain
+        working-directory: lean
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib cache
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake/packages
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: lean-base-build
+          path: /tmp
+      - name: Build Deg78 D8_1..5 and D7_1..8 strictly sequentially
+        working-directory: lean
+        run: |
+          if [ ! -f ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean" ]; then
+            lake exe cache get
+          fi
+          mkdir -p .lake
+          tar --zstd -xf /tmp/lean-base-build.tar.zst -C .lake
+          lake build +Deg78.D8_5
+          lake build +Deg78.D7_8
+          cd .lake/build
+          tar --zstd -cf /tmp/lean-deg78-sdp.tar.zst \
+            lib/lean/Deg78/D7_* lib/lean/Deg78/D8_* \
+            ir/Deg78/D7_* ir/Deg78/D8_*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-deg78-sdp
+          path: /tmp/lean-deg78-sdp.tar.zst
+          retention-days: 2
+
+  lean4-kernel-audit:
+    name: Lean 4.29.1 Stage 3 — Final Assembly & Axiom Audit
+    needs: [lean-base, lean-angle-capceil, lean-deg78-sdp]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.29.1 toolchain
+        working-directory: lean
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Mathlib cache
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake/packages
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/artifacts
+          merge-multiple: true
+      - name: Assemble ThomsonN11 & Run Two-Tier Axiom Audit
+        run: |
+          if [ ! -f "lean/.lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean" ]; then
+            (cd lean && lake exe cache get)
+          fi
+          mkdir -p lean/.lake/build
+          tar --zstd -xf /tmp/artifacts/lean-base-build.tar.zst -C lean/.lake
+          tar --zstd -xf /tmp/artifacts/lean-angle-capceil.tar.zst -C lean/.lake/build
+          tar --zstd -xf /tmp/artifacts/lean-deg78-sdp.tar.zst -C lean/.lake/build
+          bash scripts/check_axioms.sh
