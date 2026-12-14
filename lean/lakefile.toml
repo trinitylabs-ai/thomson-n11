@@ -54,5 +54,5 @@ globs = [
   "N11RootKernelV4", "N11RootTheorem", "N11ShellChart", "N11ShellChartData",
   "NormalizedSphereChart", "PairDotGeometry", "PairDotTaylor", "PairTangentMinorant",
   "PhysicalRootHandoff", "RadiusCover", "RootShellCover", "RootUnique",
-  "SphereAngle", "SphereStationarity", "census_bridge.+", "familyA.+"
+  "SphereAngle", "SphereStationarity", "census_bridge.+", "familyA.+", "Deg78.+", "CapCeil.+"
 ]

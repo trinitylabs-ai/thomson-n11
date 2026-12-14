@@ -1,0 +1,352 @@
+import CapCeil.CapW4Chk
+import CapCeil.CapW4Cert
+import CapCeil.CapW4Blk1
+import CapCeil.CapW4Blk2
+import CapCeil.CapW4Blk3
+import CapCeil.CapHighChk2
+import CapCeil.CapLegL9
+import CapCeil.CapLegL10
+import CapCeil.CapLegL11
+
+/-! # Covering radius w4: `(3, 8)` marked-cap energy lower bound -/
+
+namespace Thomson.CapW4
+open Thomson.Sem Thomson.Star Thomson.DualCert Thomson.StarInst Thomson.Cap3
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+open Finset
+open Thomson.Cap55 (legS)
+open Thomson.Cap7 (cstOK2)
+
+theorem haddW (l : ℕ) (hl : l < 12) : Thomson.CapHigh.nrmM (Thomson.CapHigh.addM l) = [] := by
+  by_cases h9 : l < 9
+  · exact Thomson.CapHigh.add_chk l h9
+  rcases (show l = 9 ∨ l = 10 ∨ l = 11 by omega) with h | h | h
+  · subst h; exact Thomson.CapHigh.add_chk_9
+  · subst h; exact Thomson.CapHigh.add_chk_10
+  · subst h; exact Thomson.CapHigh.add_chk_11
+
+theorem psd_all (c : Cfg3) {s : ℝ} (H : Hyp3 sc c s) (lam : Fin 3 → ℝ)
+    (hs1 : ((6052931 / 10000000 : ℚ) : ℝ) ≤ s) (hs2 : s ≤ ((3043809 / 5000000 : ℚ) : ℝ))
+    (hlam0 : ∀ a, 0 ≤ lam a) (hlam1 : ∑ a : Fin 3, lam a = 1)
+    (hcomb : ∀ k : Fin 3, ∑ a : Fin 3, lam a * c.b a k = s * c.y k) :
+    ∀ b ∈ cert.psd, PSDn (Mf b (loc b (ext (yv3 sc nt c)))) b.n := by
+  have hs0 : (0 : ℝ) ≤ s := le_trans (by norm_num : (0 : ℝ) ≤ (6052931 / 10000000 : ℚ)) hs1
+  have p0 : PSDn (Mf b0 (loc b0 (ext (yv3 sc nt c)))) b0.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b0.cols b0.rows b0.n 0 _ 2 (-1) blk0 (by norm_num) wchk_2 (by norm_num)
+  have p1 : PSDn (Mf b1 (loc b1 (ext (yv3 sc nt c)))) b1.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b1.cols b1.rows b1.n 0 _ 1 (1) blk1 (by norm_num) wchk_1 (by norm_num)
+  have p2 : PSDn (Mf b2 (loc b2 (ext (yv3 sc nt c)))) b2.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b2.cols b2.rows b2.n 1 _ 2 (-1) blk2 (by norm_num) wchk_2 (by norm_num)
+  have p3 : PSDn (Mf b3 (loc b3 (ext (yv3 sc nt c)))) b3.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b3.cols b3.rows b3.n 1 _ 1 (1) blk3 (by norm_num) wchk_1 (by norm_num)
+  have p4 : PSDn (Mf b4 (loc b4 (ext (yv3 sc nt c)))) b4.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b4.cols b4.rows b4.n 2 _ 2 (-1) blk4 (by norm_num) wchk_2 (by norm_num)
+  have p5 : PSDn (Mf b5 (loc b5 (ext (yv3 sc nt c)))) b5.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b5.cols b5.rows b5.n 2 _ 1 (1) blk5 (by norm_num) wchk_1 (by norm_num)
+  have p6 : PSDn (Mf b6 (loc b6 (ext (yv3 sc nt c)))) b6.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b6.cols b6.rows b6.n 3 _ 2 (-1) blk6 (by norm_num) wchk_2 (by norm_num)
+  have p7 : PSDn (Mf b7 (loc b7 (ext (yv3 sc nt c)))) b7.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b7.cols b7.rows b7.n 3 _ 1 (1) blk7 (by norm_num) wchk_1 (by norm_num)
+  have p8 : PSDn (Mf b8 (loc b8 (ext (yv3 sc nt c)))) b8.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b8.cols b8.rows b8.n 4 _ 2 (-1) blk8 (by norm_num) wchk_2 (by norm_num)
+  have p9 : PSDn (Mf b9 (loc b9 (ext (yv3 sc nt c)))) b9.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact chord3_psd sc sc3 nt c H W b9.cols b9.rows b9.n 4 _ 1 (1) blk9 (by norm_num) wchk_1 (by norm_num)
+  have p10 : PSDn (Mf b10 (loc b10 (ext (yv3 sc nt c)))) b10.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_bb sc sc3 nt c H W b10.cols b10.rows b10.n _ 0 blk10 wchk_0
+  have p11 : PSDn (Mf b11 (loc b11 (ext (yv3 sc nt c)))) b11.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_bb sc sc3 nt c H W b11.cols b11.rows b11.n _ 6 blk11 wchk_6
+  have p12 : PSDn (Mf b12 (loc b12 (ext (yv3 sc nt c)))) b12.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int0_bb sc sc3 nt c H W b12.cols b12.rows b12.n _ 3 blk12 wchk_3
+  have p13 : PSDn (Mf b13 (loc b13 (ext (yv3 sc nt c)))) b13.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int2_bb sc sc3 nt c H W b13.cols b13.rows b13.n _ 5 blk13 wchk_5
+  have p14 : PSDn (Mf b14 (loc b14 (ext (yv3 sc nt c)))) b14.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_bo3 sc sc3 nt c H W b14.cols b14.rows b14.n _ 0 blk14 wchk_0
+  have p15 : PSDn (Mf b15 (loc b15 (ext (yv3 sc nt c)))) b15.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_bo3 sc sc3 nt c H W b15.cols b15.rows b15.n _ 7 blk15 wchk_7
+  have p16 : PSDn (Mf b16 (loc b16 (ext (yv3 sc nt c)))) b16.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int0_bo3 sc sc3 nt c H W b16.cols b16.rows b16.n _ 3 blk16 wchk_3
+  have p17 : PSDn (Mf b17 (loc b17 (ext (yv3 sc nt c)))) b17.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int1_bo3 sc sc3 nt c H W b17.cols b17.rows b17.n _ 4 blk17 wchk_4
+  have p18 : PSDn (Mf b18 (loc b18 (ext (yv3 sc nt c)))) b18.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int2_bo3 sc sc3 nt c H W b18.cols b18.rows b18.n _ 5 blk18 wchk_5
+  have p19 : PSDn (Mf b19 (loc b19 (ext (yv3 sc nt c)))) b19.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact out_bo3 sc sc3 nt c H W b19.cols b19.rows b19.n _ 10 blk19 (ev3_out3 sc 10 W wchk_10)
+  have p20 : PSDn (Mf b20 (loc b20 (ext (yv3 sc nt c)))) b20.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_bo3 sc sc3 nt c H W b20.cols b20.rows b20.n _ 11 (-1) (-1) (by norm_num) (by norm_num) blk20 (ev3_lat3 (-1) (-1) 11 W wchk_11)
+  have p21 : PSDn (Mf b21 (loc b21 (ext (yv3 sc nt c)))) b21.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_bo3 sc sc3 nt c H W b21.cols b21.rows b21.n _ 12 (-1) (1) (by norm_num) (by norm_num) blk21 (ev3_lat3 (-1) (1) 12 W wchk_12)
+  have p22 : PSDn (Mf b22 (loc b22 (ext (yv3 sc nt c)))) b22.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_bo3 sc sc3 nt c H W b22.cols b22.rows b22.n _ 13 (1) (-1) (by norm_num) (by norm_num) blk22 (ev3_lat3 (1) (-1) 13 W wchk_13)
+  have p23 : PSDn (Mf b23 (loc b23 (ext (yv3 sc nt c)))) b23.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_bo3 sc sc3 nt c H W b23.cols b23.rows b23.n _ 14 (1) (1) (by norm_num) (by norm_num) blk23 (ev3_lat3 (1) (1) 14 W wchk_14)
+  have p24 : PSDn (Mf b24 (loc b24 (ext (yv3 sc nt c)))) b24.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_oo3_lin sc sc3 nt c H W b24.cols b24.rows b24.n 0 bas24 P24 blk24 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_0
+  have p25 : PSDn (Mf b25 (loc b25 (ext (yv3 sc nt c)))) b25.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_oo3_lin sc sc3 nt c H W b25.cols b25.rows b25.n 0 bas25 P25 blk25 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_0
+  have p26 : PSDn (Mf b26 (loc b26 (ext (yv3 sc nt c)))) b26.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_oo3_lin sc sc3 nt c H W b26.cols b26.rows b26.n 8 bas26 P26 blk26 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_8
+  have p27 : PSDn (Mf b27 (loc b27 (ext (yv3 sc nt c)))) b27.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_oo3_lin sc sc3 nt c H W b27.cols b27.rows b27.n 8 bas27 P27 blk27 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_8
+  have p28 : PSDn (Mf b28 (loc b28 (ext (yv3 sc nt c)))) b28.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int2_oo3_lin sc sc3 nt c H W b28.cols b28.rows b28.n 5 bas28 P28 blk28 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_5
+  have p29 : PSDn (Mf b29 (loc b29 (ext (yv3 sc nt c)))) b29.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int2_oo3_lin sc sc3 nt c H W b29.cols b29.rows b29.n 5 bas29 P29 blk29 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_5
+  have p30 : PSDn (Mf b30 (loc b30 (ext (yv3 sc nt c)))) b30.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_oo3_lin sc sc3 nt c H W b30.cols b30.rows b30.n 14 bas30 P30 (1) (1) (by norm_num) (by norm_num) blk30 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) (ev3_lat3 (1) (1) 14 W wchk_14)
+  have p31 : PSDn (Mf b31 (loc b31 (ext (yv3 sc nt c)))) b31.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_oo3_lin sc sc3 nt c H W b31.cols b31.rows b31.n 14 bas31 P31 (1) (1) (by norm_num) (by norm_num) blk31 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) (ev3_lat3 (1) (1) 14 W wchk_14)
+  have p32 : PSDn (Mf b32 (loc b32 (ext (yv3 sc nt c)))) b32.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_oo3_lin sc sc3 nt c H W b32.cols b32.rows b32.n 11 bas32 P32 (-1) (-1) (by norm_num) (by norm_num) blk32 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) (ev3_lat3 (-1) (-1) 11 W wchk_11)
+  have p33 : PSDn (Mf b33 (loc b33 (ext (yv3 sc nt c)))) b33.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_oo3_lin sc sc3 nt c H W b33.cols b33.rows b33.n 11 bas33 P33 (-1) (-1) (by norm_num) (by norm_num) blk33 (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) (ev3_lat3 (-1) (-1) 11 W wchk_11)
+  have p34 : PSDn (Mf b34 (loc b34 (ext (yv3 sc nt c)))) b34.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int0_oo3 sc sc3 nt c H W b34.cols b34.rows b34.n _ 3 blk34 wchk_3
+  have p35 : PSDn (Mf b35 (loc b35 (ext (yv3 sc nt c)))) b35.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact lat_oo3 sc sc3 nt c H W b35.cols b35.rows b35.n _ 12 (-1) (1) (by norm_num) (by norm_num) blk35 (ev3_lat3 (-1) (1) 12 W wchk_12)
+  have p36 : PSDn (Mf b36 (loc b36 (ext (yv3 sc nt c)))) b36.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact cossum_bb sc sc3 nt c H lam hlam0 hlam1 hcomb W b36.cols b36.rows b36.n _ 15 blk36 (by decide) (ev3_cossum sc 15 W wchk_15)
+  have p37 : PSDn (Mf b37 (loc b37 (ext (yv3 sc nt c)))) b37.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b37.cols b37.rows 8 0 0 0 0 0 0 P37 blk37
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_0 wchk_0 wchk_0 wchk_0 wchk_0
+  have p38 : PSDn (Mf b38 (loc b38 (ext (yv3 sc nt c)))) b38.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b38.cols b38.rows 7 1 19 33 40 47 26 P38 blk38
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_19 wchk_33 wchk_40 wchk_47 wchk_26
+  have p39 : PSDn (Mf b39 (loc b39 (ext (yv3 sc nt c)))) b39.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b39.cols b39.rows 6 2 20 34 41 48 27 P39 blk39
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_20 wchk_34 wchk_41 wchk_48 wchk_27
+  have p40 : PSDn (Mf b40 (loc b40 (ext (yv3 sc nt c)))) b40.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b40.cols b40.rows 5 3 21 35 42 49 28 P40 blk40
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_21 wchk_35 wchk_42 wchk_49 wchk_28
+  have p41 : PSDn (Mf b41 (loc b41 (ext (yv3 sc nt c)))) b41.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b41.cols b41.rows 4 4 22 36 43 50 29 P41 blk41
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_22 wchk_36 wchk_43 wchk_50 wchk_29
+  have p42 : PSDn (Mf b42 (loc b42 (ext (yv3 sc nt c)))) b42.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b42.cols b42.rows 3 5 23 37 44 51 30 P42 blk42
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_23 wchk_37 wchk_44 wchk_51 wchk_30
+  have p43 : PSDn (Mf b43 (loc b43 (ext (yv3 sc nt c)))) b43.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b43.cols b43.rows 2 6 24 38 45 52 31 P43 blk43
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_24 wchk_38 wchk_45 wchk_52 wchk_31
+  have p44 : PSDn (Mf b44 (loc b44 (ext (yv3 sc nt c)))) b44.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bv3_psd sc sc3 nt c H W b44.cols b44.rows 1 7 25 39 46 53 32 P44 blk44
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_25 wchk_39 wchk_46 wchk_53 wchk_32
+  have p45 : PSDn (Mf b45 (loc b45 (ext (yv3 sc nt c)))) b45.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b45.cols b45.rows 1 0 78 89 100 P45
+      (haddW 1 (by norm_num)) (wA_ok 1 (by norm_num)) blk45 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_78 wchk_89 wchk_100
+  have p46 : PSDn (Mf b46 (loc b46 (ext (yv3 sc nt c)))) b46.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b46.cols b46.rows 2 0 79 90 101 P46
+      (haddW 2 (by norm_num)) (wA_ok 2 (by norm_num)) blk46 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_79 wchk_90 wchk_101
+  have p47 : PSDn (Mf b47 (loc b47 (ext (yv3 sc nt c)))) b47.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b47.cols b47.rows 3 0 80 91 102 P47
+      (haddW 3 (by norm_num)) (wA_ok 3 (by norm_num)) blk47 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_80 wchk_91 wchk_102
+  have p48 : PSDn (Mf b48 (loc b48 (ext (yv3 sc nt c)))) b48.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b48.cols b48.rows 4 0 81 92 103 P48
+      (haddW 4 (by norm_num)) (wA_ok 4 (by norm_num)) blk48 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_81 wchk_92 wchk_103
+  have p49 : PSDn (Mf b49 (loc b49 (ext (yv3 sc nt c)))) b49.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b49.cols b49.rows 5 0 82 93 104 P49
+      (haddW 5 (by norm_num)) (wA_ok 5 (by norm_num)) blk49 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_82 wchk_93 wchk_104
+  have p50 : PSDn (Mf b50 (loc b50 (ext (yv3 sc nt c)))) b50.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b50.cols b50.rows 6 0 83 94 105 P50
+      (haddW 6 (by norm_num)) (wA_ok 6 (by norm_num)) blk50 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_83 wchk_94 wchk_105
+  have p51 : PSDn (Mf b51 (loc b51 (ext (yv3 sc nt c)))) b51.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b51.cols b51.rows 7 0 84 95 106 P51
+      (haddW 7 (by norm_num)) (wA_ok 7 (by norm_num)) blk51 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_84 wchk_95 wchk_106
+  have p52 : PSDn (Mf b52 (loc b52 (ext (yv3 sc nt c)))) b52.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b52.cols b52.rows 8 0 85 96 107 P52
+      (haddW 8 (by norm_num)) (wA_ok 8 (by norm_num)) blk52 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_85 wchk_96 wchk_107
+  have p53 : PSDn (Mf b53 (loc b53 (ext (yv3 sc nt c)))) b53.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b53.cols b53.rows 9 0 86 97 108 P53
+      (haddW 9 (by norm_num)) (wA_ok 9 (by norm_num)) blk53 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_86 wchk_97 wchk_108
+  have p54 : PSDn (Mf b54 (loc b54 (ext (yv3 sc nt c)))) b54.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b54.cols b54.rows 10 0 87 98 109 P54
+      (haddW 10 (by norm_num)) (wA_ok 10 (by norm_num)) blk54 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_87 wchk_98 wchk_109
+  have p55 : PSDn (Mf b55 (loc b55 (ext (yv3 sc nt c)))) b55.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact sph3_psd sc sc3 nt c H W b55.cols b55.rows 11 0 88 99 110 P55
+      (haddW 11 (by norm_num)) (wA_ok 11 (by norm_num)) blk55 rfl rfl rfl rfl rfl rfl
+      wchk_0 wchk_88 wchk_99 wchk_110
+  have p56 : PSDn (Mf b56 (loc b56 (ext (yv3 sc nt c)))) b56.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_tr sc sc3 nt c H W b56.cols b56.rows b56.n 0 _ 0 blk56 wchk_0
+  have p57 : PSDn (Mf b57 (loc b57 (ext (yv3 sc nt c)))) b57.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_tr sc sc3 nt c H W b57.cols b57.rows b57.n 0 _ 9 (by norm_num) blk57 wchk_9
+  have p58 : PSDn (Mf b58 (loc b58 (ext (yv3 sc nt c)))) b58.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int0_tr sc sc3 nt c H W b58.cols b58.rows b58.n 0 _ 3 (by norm_num) blk58 wchk_3
+  have p59 : PSDn (Mf b59 (loc b59 (ext (yv3 sc nt c)))) b59.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_tr sc sc3 nt c H W b59.cols b59.rows b59.n 1 _ 0 blk59 wchk_0
+  have p60 : PSDn (Mf b60 (loc b60 (ext (yv3 sc nt c)))) b60.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_tr sc sc3 nt c H W b60.cols b60.rows b60.n 1 _ 9 (by norm_num) blk60 wchk_9
+  have p61 : PSDn (Mf b61 (loc b61 (ext (yv3 sc nt c)))) b61.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int0_tr sc sc3 nt c H W b61.cols b61.rows b61.n 1 _ 3 (by norm_num) blk61 wchk_3
+  have p62 : PSDn (Mf b62 (loc b62 (ext (yv3 sc nt c)))) b62.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int1_tr sc sc3 nt c H W b62.cols b62.rows b62.n 1 _ 4 (by norm_num) blk62 wchk_4
+  have p63 : PSDn (Mf b63 (loc b63 (ext (yv3 sc nt c)))) b63.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_tr sc sc3 nt c H W b63.cols b63.rows b63.n 2 _ 0 blk63 wchk_0
+  have p64 : PSDn (Mf b64 (loc b64 (ext (yv3 sc nt c)))) b64.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_tr sc sc3 nt c H W b64.cols b64.rows b64.n 2 _ 9 (by norm_num) blk64 wchk_9
+  have p65 : PSDn (Mf b65 (loc b65 (ext (yv3 sc nt c)))) b65.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int0_tr sc sc3 nt c H W b65.cols b65.rows b65.n 2 _ 3 (by norm_num) blk65 wchk_3
+  have p66 : PSDn (Mf b66 (loc b66 (ext (yv3 sc nt c)))) b66.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int2_tr sc sc3 nt c H W b66.cols b66.rows b66.n 2 _ 5 (by norm_num) blk66 wchk_5
+  have p67 : PSDn (Mf b67 (loc b67 (ext (yv3 sc nt c)))) b67.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact mass_tr sc sc3 nt c H W b67.cols b67.rows b67.n 3 _ 0 blk67 wchk_0
+  have p68 : PSDn (Mf b68 (loc b68 (ext (yv3 sc nt c)))) b68.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact det_tr sc sc3 nt c H W b68.cols b68.rows b68.n 3 _ 9 (by norm_num) blk68 wchk_9
+  have p69 : PSDn (Mf b69 (loc b69 (ext (yv3 sc nt c)))) b69.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact int0_tr sc sc3 nt c H W b69.cols b69.rows b69.n 3 _ 3 (by norm_num) blk69 wchk_3
+  have p70 : PSDn (Mf b70 (loc b70 (ext (yv3 sc nt c)))) b70.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact circ_lo_bbb sc sc3 nt c H (6052931 / 10000000 : ℚ) (by norm_num) hs1 W b70.cols b70.rows b70.n _ 16 blk70 (ev3_circ_lo sc (6052931 / 10000000 : ℚ) 16 W wchk_16)
+  have p71 : PSDn (Mf b71 (loc b71 (ext (yv3 sc nt c)))) b71.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact circ_hi_bbb sc sc3 nt c H (3043809 / 5000000 : ℚ) hs0 hs2 W b71.cols b71.rows b71.n _ 17 blk71 (ev3_circ_hi sc (3043809 / 5000000 : ℚ) 17 W wchk_17)
+  have p72 : PSDn (Mf b72 (loc b72 (ext (yv3 sc nt c)))) b72.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact bary_bbb sc sc3 nt c H lam hlam0 hlam1 hcomb W b72.cols b72.rows b72.n _ 18 blk72 (ev3_bary sc 18 W wchk_18)
+  have p73 : PSDn (Mf b73 (loc b73 (ext (yv3 sc nt c)))) b73.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivB_psd sc sc3 nt c H W b73.cols b73.rows 8 4 0 0 0 0 0 0 P73 blk73
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_0 wchk_0 wchk_0 wchk_0 wchk_0
+  have p74 : PSDn (Mf b74 (loc b74 (ext (yv3 sc nt c)))) b74.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivO_psd sc sc3 nt c H W b74.cols b74.rows 8 4 0 0 0 0 0 0 0 0 P74 blk74
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_0 wchk_0 wchk_0 wchk_0 wchk_0 wchk_0 wchk_0
+  have p75 : PSDn (Mf b75 (loc b75 (ext (yv3 sc nt c)))) b75.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivB_psd sc sc3 nt c H W b75.cols b75.rows 7 3 1 19 54 57 72 75 P75 blk75
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_19 wchk_54 wchk_57 wchk_72 wchk_75
+  have p76 : PSDn (Mf b76 (loc b76 (ext (yv3 sc nt c)))) b76.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivO_psd sc sc3 nt c H W b76.cols b76.rows 7 3 1 26 60 63 66 69 72 75 P76 blk76
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_26 wchk_60 wchk_63 wchk_66 wchk_69 wchk_72 wchk_75
+  have p77 : PSDn (Mf b77 (loc b77 (ext (yv3 sc nt c)))) b77.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivB_psd sc sc3 nt c H W b77.cols b77.rows 6 2 2 20 55 58 73 76 P77 blk77
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_20 wchk_55 wchk_58 wchk_73 wchk_76
+  have p78 : PSDn (Mf b78 (loc b78 (ext (yv3 sc nt c)))) b78.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivO_psd sc sc3 nt c H W b78.cols b78.rows 6 2 2 27 61 64 67 70 73 76 P78 blk78
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_27 wchk_61 wchk_64 wchk_67 wchk_70 wchk_73 wchk_76
+  have p79 : PSDn (Mf b79 (loc b79 (ext (yv3 sc nt c)))) b79.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivB_psd sc sc3 nt c H W b79.cols b79.rows 5 1 3 21 56 59 74 77 P79 blk79
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_21 wchk_56 wchk_59 wchk_74 wchk_77
+  have p80 : PSDn (Mf b80 (loc b80 (ext (yv3 sc nt c)))) b80.n := by
+    rw [Thomson.StarInst7.Mf_loc]
+    exact pivO_psd sc sc3 nt c H W b80.cols b80.rows 5 1 3 28 62 65 68 71 74 77 P80 blk80
+      (fun j hj i hi => Thomson.StarInst7.genP_get _ _ j i hj hi) wchk_28 wchk_62 wchk_65 wchk_68 wchk_71 wchk_74 wchk_77
+  exact (Thomson.StarInst7.allPSD_cons p0 (Thomson.StarInst7.allPSD_cons p1 (Thomson.StarInst7.allPSD_cons p2 (Thomson.StarInst7.allPSD_cons p3 (Thomson.StarInst7.allPSD_cons p4 (Thomson.StarInst7.allPSD_cons p5 (Thomson.StarInst7.allPSD_cons p6 (Thomson.StarInst7.allPSD_cons p7 (Thomson.StarInst7.allPSD_cons p8 (Thomson.StarInst7.allPSD_cons p9 (Thomson.StarInst7.allPSD_cons p10 (Thomson.StarInst7.allPSD_cons p11 (Thomson.StarInst7.allPSD_cons p12 (Thomson.StarInst7.allPSD_cons p13 (Thomson.StarInst7.allPSD_cons p14 (Thomson.StarInst7.allPSD_cons p15 (Thomson.StarInst7.allPSD_cons p16 (Thomson.StarInst7.allPSD_cons p17 (Thomson.StarInst7.allPSD_cons p18 (Thomson.StarInst7.allPSD_cons p19 (Thomson.StarInst7.allPSD_cons p20 (Thomson.StarInst7.allPSD_cons p21 (Thomson.StarInst7.allPSD_cons p22 (Thomson.StarInst7.allPSD_cons p23 (Thomson.StarInst7.allPSD_cons p24 (Thomson.StarInst7.allPSD_cons p25 (Thomson.StarInst7.allPSD_cons p26 (Thomson.StarInst7.allPSD_cons p27 (Thomson.StarInst7.allPSD_cons p28 (Thomson.StarInst7.allPSD_cons p29 (Thomson.StarInst7.allPSD_cons p30 (Thomson.StarInst7.allPSD_cons p31 (Thomson.StarInst7.allPSD_cons p32 (Thomson.StarInst7.allPSD_cons p33 (Thomson.StarInst7.allPSD_cons p34 (Thomson.StarInst7.allPSD_cons p35 (Thomson.StarInst7.allPSD_cons p36 (Thomson.StarInst7.allPSD_cons p37 (Thomson.StarInst7.allPSD_cons p38 (Thomson.StarInst7.allPSD_cons p39 (Thomson.StarInst7.allPSD_cons p40 (Thomson.StarInst7.allPSD_cons p41 (Thomson.StarInst7.allPSD_cons p42 (Thomson.StarInst7.allPSD_cons p43 (Thomson.StarInst7.allPSD_cons p44 (Thomson.StarInst7.allPSD_cons p45 (Thomson.StarInst7.allPSD_cons p46 (Thomson.StarInst7.allPSD_cons p47 (Thomson.StarInst7.allPSD_cons p48 (Thomson.StarInst7.allPSD_cons p49 (Thomson.StarInst7.allPSD_cons p50 (Thomson.StarInst7.allPSD_cons p51 (Thomson.StarInst7.allPSD_cons p52 (Thomson.StarInst7.allPSD_cons p53 (Thomson.StarInst7.allPSD_cons p54 (Thomson.StarInst7.allPSD_cons p55 (Thomson.StarInst7.allPSD_cons p56 (Thomson.StarInst7.allPSD_cons p57 (Thomson.StarInst7.allPSD_cons p58 (Thomson.StarInst7.allPSD_cons p59 (Thomson.StarInst7.allPSD_cons p60 (Thomson.StarInst7.allPSD_cons p61 (Thomson.StarInst7.allPSD_cons p62 (Thomson.StarInst7.allPSD_cons p63 (Thomson.StarInst7.allPSD_cons p64 (Thomson.StarInst7.allPSD_cons p65 (Thomson.StarInst7.allPSD_cons p66 (Thomson.StarInst7.allPSD_cons p67 (Thomson.StarInst7.allPSD_cons p68 (Thomson.StarInst7.allPSD_cons p69 (Thomson.StarInst7.allPSD_cons p70 (Thomson.StarInst7.allPSD_cons p71 (Thomson.StarInst7.allPSD_cons p72 (Thomson.StarInst7.allPSD_cons p73 (Thomson.StarInst7.allPSD_cons p74 (Thomson.StarInst7.allPSD_cons p75 (Thomson.StarInst7.allPSD_cons p76 (Thomson.StarInst7.allPSD_cons p77 (Thomson.StarInst7.allPSD_cons p78 (Thomson.StarInst7.allPSD_cons p79 (Thomson.StarInst7.allPSD_cons p80 (fun _ hb => absurd hb (by simp)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+theorem nn_all (c : Cfg3) : ∀ p ∈ cert.nn, 0 ≤ rval p.2 (ext (yv3 sc nt c)) := by
+  intro p hp; have e : cert.nn = [] := rfl; rw [e] at hp; simp at hp
+
+theorem box_all (c : Cfg3) {s : ℝ} (H : Hyp3 sc c s) :
+    ∀ j < cert.obj.length, |yv3 sc nt c j| ≤ (cert.lim.getD j 0 : ℝ) := by
+  intro j hj
+  have e1 : cert.obj = obj := rfl
+  have hj' : j < 5 * sc.BLK + 4 * TBLK nt := by rw [e1, obj, List.length_map, List.length_range] at hj; exact hj
+  have e2 : cert.lim = lim := rfl
+  rw [e2, lim, Thomson.StarInst7.getD_map_range _ _ _ hj']
+  exact box3 sc sc3 nt c H limT lim1 hw_box j hj'
+
+theorem mainW (c : Cfg3) (s : ℝ) (lam : Fin 3 → ℝ)
+    (hy : dot3 c.y c.y = 1) (hb : ∀ a, dot3 (c.b a) (c.b a) = 1) (ho : ∀ m, dot3 (c.o m) (c.o m) = 1)
+    (hsB : ∀ a, dot3 c.y (c.b a) = s)
+    (hs1 : ((6052931 / 10000000 : ℚ) : ℝ) ≤ s) (hs2 : s ≤ ((3043809 / 5000000 : ℚ) : ℝ))
+    (hout : ∀ m, dot3 c.y (c.o m) ≤ s)
+    (hbb : ∀ a a', a' ≠ a → dot3 (c.b a) (c.b a') ≤ ((283449 / 500000 : ℚ) : ℝ))
+    (hbo : ∀ a m, dot3 (c.b a) (c.o m) ≤ ((283449 / 500000 : ℚ) : ℝ))
+    (hoo : ∀ m m', m' ≠ m → dot3 (c.o m) (c.o m') ≤ ((283449 / 500000 : ℚ) : ℝ))
+    (hlam0 : ∀ a, 0 ≤ lam a) (hlam1 : ∑ a : Fin 3, lam a = 1)
+    (hcomb : ∀ k : Fin 3, ∑ a : Fin 3, lam a * c.b a k = s * c.y k) :
+    (324792038127 / 8000000000 : ℝ) ≤
+      (∑ a : Fin 3, ∑ a' : Fin 3, if a' ≠ a then 1 / chd (c.b a) (c.b a') else 0) / 2 +
+      (∑ a : Fin 3, ∑ m : Fin 8, 1 / chd (c.b a) (c.o m)) +
+      (∑ m : Fin 8, ∑ m' : Fin 8, if m' ≠ m then 1 / chd (c.o m) (c.o m') else 0) / 2 := by
+  have H := hyp_of3 sc c s _ _ _ cst0 cst1 cst2 cst3 cst4 (by norm_num) (by norm_num)
+    hy hb ho hsB hs1 hs2 hout hbb hbo hoo
+  have hB := bound_of_cert cert cert_ok (yv3 sc nt c) (psd_all c H lam hs1 hs2 hlam0 hlam1 hcomb) (nn_all c) (box_all c H)
+  have e1 : cert.obj = obj := rfl
+  rw [e1, obj, obj_eval3, claim_eq, energy3] at hB
+  push_cast at hB; exact hB
+
+end Thomson.CapW4

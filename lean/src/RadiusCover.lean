@@ -8,17 +8,19 @@ def HasRadius (p : Configuration 11) (r : ℝ) : Prop :=
   (∀ y, dot y y = 1 → ∃ i : Fin 11, Real.cos (r * Real.pi / 180) ≤ dot y (p i)) ∧
   ∃ y, dot y y = 1 ∧ ∀ i : Fin 11, dot y (p i) ≤ Real.cos (r * Real.pi / 180)
 
-/-- Passed external Coulomb inequalities. Each rounded price is rounded down. -/
+/-- Covering-radius window energy excesses `en - U` across `[51.50°, 180°]`
+(exact rational dual-certificate margins proved in `CapCeil.Ceilings.physical_rows`,
+each strictly above `1 / 1000000`). -/
 structure Rows (r en U : ℝ) (st : Prop) : Prop where
-  w0 : st → (103/2 : ℝ) ≤ r → r ≤ (207/4 : ℝ) → (3761/20000000 : ℝ) ≤ en - U
-  w1 : st → (207/4 : ℝ) ≤ r → r ≤ (52 : ℝ) → (53359/100000000 : ℝ) ≤ en - U
-  w2 : st → (52 : ℝ) ≤ r → r ≤ (209/4 : ℝ) → (100559/50000000 : ℝ) ≤ en - U
-  w3 : (209/4 : ℝ) ≤ r → r ≤ (105/2 : ℝ) → (2889/4000000 : ℝ) ≤ en - U
-  w4 : (105/2 : ℝ) ≤ r → r ≤ (211/4 : ℝ) → (112021/50000000 : ℝ) ≤ en - U
-  w5 : (211/4 : ℝ) ≤ r → r ≤ (53 : ℝ) → (1399/1562500 : ℝ) ≤ en - U
-  w6 : (53 : ℝ) ≤ r → r ≤ (213/4 : ℝ) → (2231/781250 : ℝ) ≤ en - U
-  w7 : (213/4 : ℝ) ≤ r → r ≤ (55 : ℝ) → (83431/50000000 : ℝ) ≤ en - U
-  w8 : (55 : ℝ) ≤ r → r ≤ (180 : ℝ) → (28421/12500000 : ℝ) ≤ en - U
+  w0 : st → (103/2 : ℝ) ≤ r → r ≤ (207/4 : ℝ) → (8711/50000000 : ℝ) ≤ en - U
+  w1 : st → (207/4 : ℝ) ≤ r → r ≤ (52 : ℝ) → (758349/1000000000 : ℝ) ≤ en - U
+  w2 : st → (52 : ℝ) ≤ r → r ≤ (209/4 : ℝ) → (1155453/500000000 : ℝ) ≤ en - U
+  w3 : (209/4 : ℝ) ≤ r → r ≤ (105/2 : ℝ) → (962861/1000000000 : ℝ) ≤ en - U
+  w4 : (105/2 : ℝ) ≤ r → r ≤ (211/4 : ℝ) → (2554257/1000000000 : ℝ) ≤ en - U
+  w5 : (211/4 : ℝ) ≤ r → r ≤ (53 : ℝ) → (907387/1000000000 : ℝ) ≤ en - U
+  w6 : (53 : ℝ) ≤ r → r ≤ (213/4 : ℝ) → (1131/400000 : ℝ) ≤ en - U
+  w7 : (213/4 : ℝ) ≤ r → r ≤ (55 : ℝ) → (1362696/1000000000 : ℝ) ≤ en - U
+  w8 : (55 : ℝ) ≤ r → r ≤ (180 : ℝ) → (2266567/1000000000 : ℝ) ≤ en - U
 
 theorem tail_lower {r en U : ℝ} {st : Prop} (h : Rows r en U st) (hst : st)
     (lo0 : (103/2 : ℝ) ≤ r) (hi : r ≤ 180) : (1/1000000 : ℝ) ≤ en - U := by

@@ -1,13 +1,17 @@
 import RootUnique
 import census_bridge.triangulation.Integration
+import Deg78.Degree
+import CapCeil.Ceilings
 
 /-!
-# Adapter: Plugging Kernel-Verified Track A + Track B into `GlobalAssembly` / `RootUnique`
+# Adapter: Plugging Verified Track A, Track B, `Deg78`, and `CapCeil` into `GlobalAssembly` / `RootUnique`
 
-Eliminates both `triangulate` (Track B: convex-hull triangulation including coplanar
-degenerate facets) and `catalog` (Track A: 1,249-map N=11 catalog completeness) from
-`Assembly.ExteriorInputs`, leaving only the four external exact receipt hypotheses
-(`caps`, `ceilings`, `degree`, `graphs`) plus `RootCover.ExternalBands`.
+Eliminates `triangulate` (Track B: convex-hull triangulation including coplanar
+degenerate facets), `catalog` (Track A: 1,249-map N=11 catalog completeness), `degree`
+(`Deg78.Degree`: maximal vertex degree at most six), and `ceilings` (`CapCeil.Ceilings`:
+all nine covering-radius windows `w0 .. w8` covering `[51.50°, 180°]`) from
+`Assembly.ExteriorInputs`, leaving only the two external exact receipt hypotheses
+(`caps`, `graphs`) plus `RootCover.ExternalBands`.
 
 No existing file in `lean_shell_20261204/` or `census_bridge/` is modified.
 -/
@@ -18,28 +22,25 @@ open ThreePhysicalGraphs BoundaryRegistration FaceRelabel CatalogDegreeTable
 open SphereTriang
 open ThomsonN11ChartData ThomsonN11Stationarity N11ArchiveKernel
 
-/-- Exterior inputs with `triangulate` (Track B) and `catalog` (Track A) discharged
-by Lean 4 kernel proofs. Only the four external exact receipt hypotheses remain. -/
+/-- Exterior inputs with `triangulate` (Track B), `catalog` (Track A), `degree` (`Deg78`),
+and `ceilings` (`CapCeil`) discharged in Lean 4. Only the two external exact receipt
+hypotheses (`caps`, `graphs`) remain. -/
 structure ExteriorReceipts : Prop where
   /-- external exact pair-cap price table (`cap/CAP_STATIONARY_CHAIN.json`) -/
   caps : CapChain.PhysicalPrices comparisonU
-  /-- external exact covering-radius rows (`ceiling/…`) -/
-  ceilings : CoveringRadius.PhysicalRows comparisonU
-  /-- the triangulation has maximal degree at most six (external degree certificates) -/
-  degree : ∀ p fs, Competitive p → ¬ WithinRadius (37 / 50) p →
-    Triangulates p fs → BoundaryMesh p fs → ∀ i, (neighbors fs i).card ≤ 6
   /-- the 44 graph cells contain no competitive exterior configuration (external exact) -/
   graphs : ∀ g ∈ degreeSixIds.toFinset, ∀ p, Competitive p → ¬ WithinRadius (37 / 50) p →
     Registered.Cell g p → False
 
-/-- Lift the 4-field `ExteriorReceipts` to the full 6-field `ExteriorInputs Triangulates`
-by supplying Track B (`hull_triangulates_competitive`) and Track A (`catalog_complete`). -/
+/-- Lift the 2-field `ExteriorReceipts` to the full 6-field `ExteriorInputs Triangulates`
+by supplying `Thomson.CapCeil.physical_rows`, Track B (`hull_triangulates_competitive`),
+the degree bound (`Thomson.Degree78.degree_le_six`), and Track A (`catalog_complete`). -/
 theorem ExteriorReceipts.toExteriorInputs (r : ExteriorReceipts) :
     ExteriorInputs Triangulates where
   caps := r.caps
-  ceilings := r.ceilings
-  triangulate := fun p hc _ => TrackB.hull_triangulates_competitive r.caps r.ceilings p hc
-  degree := r.degree
+  ceilings := Thomson.CapCeil.physical_rows
+  triangulate := fun p hc _ => TrackB.hull_triangulates_competitive r.caps Thomson.CapCeil.physical_rows p hc
+  degree := Thomson.Degree78.degree_le_six r.caps Thomson.CapCeil.physical_rows
   catalog := fun p fs _ _ htri _ => catalog_complete p fs htri
   graphs := r.graphs
 
@@ -219,10 +220,3 @@ theorem global_unique_for_unique_root_from_receipts
 end
 
 end Thomson.DelaunayHandoff.Assembly
-
-#print axioms Thomson.DelaunayHandoff.Assembly.ExteriorReceipts.toExteriorInputs
-#print axioms Thomson.DelaunayHandoff.Assembly.global_from_receipts
-#print axioms Thomson.DelaunayHandoff.Assembly.global_for_unique_root_from_receipts
-#print axioms Thomson.DelaunayHandoff.Assembly.physicalCore_chart_registration
-#print axioms Thomson.DelaunayHandoff.Assembly.global_unique_from_receipts
-#print axioms Thomson.DelaunayHandoff.Assembly.global_unique_for_unique_root_from_receipts

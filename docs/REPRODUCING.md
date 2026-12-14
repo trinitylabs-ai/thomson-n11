@@ -18,7 +18,7 @@ cd thomson-n11
 [`scripts/verify_all.sh`](../scripts/verify_all.sh) automatically:
 1. Downloads, SHA-256-verifies, and stream-extracts the single-file certificate bundle (`thomson-n11-certificates-v1.1.tar.gz`, `1,221.13 MiB` / ~`1.19 GiB` compressed, `1,613.53 MiB` / ~`1.58 GiB` extracted across `12,962` SHA-256-pinned files) from GitHub Releases into `data/` (automatically deleting `data/` and failing if any SHA-256 check fails),
 2. Runs the Pure-Rust structural/tree/hash verifier across `degree`, `caps`, `ceilings`, all 8 `Root` bands (including all 8,192 exterior half-cells), and all 44 Delaunay graphs (`cargo run --release`),
-3. Builds the `ThomsonN11` Lean 4 package (`lake build`) and audits `#print axioms` ([`scripts/check_axioms.sh`](../scripts/check_axioms.sh)).
+3. Builds the `ThomsonN11` Lean 4 package (`lake build`; the `Deg78/` degree-bound modules alone took about 4.3 CPU-hours, one module at a time, on the 8-core development laptop) and audits `#print axioms` ([`scripts/check_axioms.sh`](../scripts/check_axioms.sh)).
 
 ## 3. Re-Running Layer 3 Six-Sample Cold Dual Replay
 
@@ -43,7 +43,8 @@ thomson-n11/
 │   └── src/
 │       ├── GlobalAssemblyTriangulated.lean   # Global optimality + O(3)×S₁₁ uniqueness & #print axioms
 │       ├── RootUnique.lean                   # Core 10⁻¹⁸ root uniqueness & global assembly
-│       └── census_bridge/triangulation/      # Track A (1,249 catalog) & Track B (3D hull Euler)
+│       ├── census_bridge/triangulation/      # Track A (1,249 catalog) & Track B (3D hull Euler)
+│       └── Deg78/                            # Maximal degree ≤ 6: degrees 9/10 (angles), 8/7 (exact star certificates)
 ├── rust-verifier/          # Layer 2: Pure-Rust structural, partition, Q=2^72 tree & SHA-256 verifier
 │   ├── Cargo.toml
 │   └── src/

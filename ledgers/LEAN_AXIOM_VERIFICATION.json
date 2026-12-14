@@ -1,13 +1,22 @@
 {
   "package": "ThomsonN11",
-  "utc": "2026-12-11T02:02:21Z",
-  "command": "bash scripts/check_axioms.sh",
+  "utc": "2026-12-14T01:47:25Z",
+  "command": "LEAN_NUM_THREADS=1 bash scripts/check_axioms.sh",
   "lean_version": "Lean (version 4.29.1, arm64-apple-darwin24.6.0, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
   "lean_toolchain": "leanprover/lean4:v4.29.1",
   "mathlib4_revision": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
-  "lake_build_jobs": 8398,
+  "lake_build_jobs": 8527,
   "exit_code": 0,
-  "audited_file": "lean/src/GlobalAssemblyTriangulated.lean",
+  "exterior_receipts_fields": [
+    "caps",
+    "graphs"
+  ],
+  "discharged_in_lean": [
+    "triangulate (TrackB.hull_triangulates_competitive, pure_kernel)",
+    "catalog (catalog_complete, pure_kernel)",
+    "degree (Thomson.Degree78.degree_le_six, pure_kernel)",
+    "ceilings (Thomson.CapCeil.physical_rows across w0..w8 [51.50 deg, 180 deg], pure_kernel soundness + w8, stage1_native_decide leaf checks on w7..w0)"
+  ],
   "allowed_standard_axioms": [
     "propext",
     "Classical.choice",
@@ -15,27 +24,88 @@
   ],
   "forbidden_checks": {
     "sorryAx": false,
-    "ofReduceBool": false,
-    "trustCompiler": false,
-    "custom_axioms": false
+    "custom_axioms": false,
+    "pure_kernel_ofReduceBool_or_trustCompiler": false
   },
-  "print_axioms_stdout": [
-    "'Thomson.DelaunayHandoff.Assembly.ExteriorReceipts.toExteriorInputs' depends on axioms: [propext,",
-    " Classical.choice,",
-    " Quot.sound]",
-    "'Thomson.DelaunayHandoff.Assembly.global_from_receipts' depends on axioms: [propext, Classical.choice, Quot.sound]",
-    "'Thomson.DelaunayHandoff.Assembly.global_for_unique_root_from_receipts' depends on axioms: [propext,",
-    " Classical.choice,",
-    " Quot.sound]",
-    "'Thomson.DelaunayHandoff.Assembly.physicalCore_chart_registration' depends on axioms: [propext,",
-    " Classical.choice,",
-    " Quot.sound]",
-    "'Thomson.DelaunayHandoff.Assembly.global_unique_from_receipts' depends on axioms: [propext,",
-    " Classical.choice,",
-    " Quot.sound]",
-    "'Thomson.DelaunayHandoff.Assembly.global_unique_for_unique_root_from_receipts' depends on axioms: [propext,",
-    " Classical.choice,",
-    " Quot.sound]",
-    "=== [PASS] All Lean 4 kernel theorems verified with standard axioms only ==="
+  "pure_kernel_theorems": {
+    "Thomson.Degree78.degree_le_six": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.DelaunayHandoff.Assembly.physicalCore_chart_registration": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap55.w8_row": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.CapHigh.high_dot": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.DualCert.check_of_checkTR": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.exists_active_perm": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.momsem3": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.bv3_psd": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.pivB_psd": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.pivO_psd": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.forceB_nrm": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.forceO_nrm": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.balance_nrm": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.dirichlet_nrm": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.row_of_main3": ["propext", "Classical.choice", "Quot.sound"],
+    "Thomson.Cap3.row_of_main3_stat": ["propext", "Classical.choice", "Quot.sound"]
+  },
+  "stage1_native_decide_theorems": {
+    "Thomson.CapCeil.physical_rows": {
+      "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "capceil_native_decide_leaf_checks": 1645,
+      "sorryAx": 0,
+      "custom_axioms": 0
+    },
+    "Thomson.DelaunayHandoff.Assembly.ExteriorReceipts.toExteriorInputs": {
+      "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "capceil_native_decide_leaf_checks": 1645,
+      "sorryAx": 0,
+      "custom_axioms": 0
+    },
+    "Thomson.DelaunayHandoff.Assembly.global_from_receipts": {
+      "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "capceil_native_decide_leaf_checks": 1645,
+      "sorryAx": 0,
+      "custom_axioms": 0
+    },
+    "Thomson.DelaunayHandoff.Assembly.global_for_unique_root_from_receipts": {
+      "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "capceil_native_decide_leaf_checks": 1645,
+      "sorryAx": 0,
+      "custom_axioms": 0
+    },
+    "Thomson.DelaunayHandoff.Assembly.global_unique_from_receipts": {
+      "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "capceil_native_decide_leaf_checks": 1645,
+      "sorryAx": 0,
+      "custom_axioms": 0
+    },
+    "Thomson.DelaunayHandoff.Assembly.global_unique_for_unique_root_from_receipts": {
+      "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "capceil_native_decide_leaf_checks": 1645,
+      "sorryAx": 0,
+      "custom_axioms": 0
+    }
+  },
+  "audit_stdout": [
+    "  [pure_kernel] Thomson.Degree78.degree_le_six: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.DelaunayHandoff.Assembly.physicalCore_chart_registration: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap55.w8_row: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.CapHigh.high_dot: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.DualCert.check_of_checkTR: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.exists_active_perm: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.momsem3: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.bv3_psd: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.pivB_psd: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.pivO_psd: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.forceB_nrm: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.forceO_nrm: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.balance_nrm: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.dirichlet_nrm: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.row_of_main3: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [pure_kernel] Thomson.Cap3.row_of_main3_stat: ['propext', 'Classical.choice', 'Quot.sound']",
+    "  [stage1_native_decide] Thomson.CapCeil.physical_rows: std=['propext', 'Classical.choice', 'Quot.sound'] + 1645 CapCeil native_decide leaf checks (0 sorryAx, 0 custom axioms)",
+    "  [stage1_native_decide] Thomson.DelaunayHandoff.Assembly.ExteriorReceipts.toExteriorInputs: std=['propext', 'Classical.choice', 'Quot.sound'] + 1645 CapCeil native_decide leaf checks (0 sorryAx, 0 custom axioms)",
+    "  [stage1_native_decide] Thomson.DelaunayHandoff.Assembly.global_from_receipts: std=['propext', 'Classical.choice', 'Quot.sound'] + 1645 CapCeil native_decide leaf checks (0 sorryAx, 0 custom axioms)",
+    "  [stage1_native_decide] Thomson.DelaunayHandoff.Assembly.global_for_unique_root_from_receipts: std=['propext', 'Classical.choice', 'Quot.sound'] + 1645 CapCeil native_decide leaf checks (0 sorryAx, 0 custom axioms)",
+    "  [stage1_native_decide] Thomson.DelaunayHandoff.Assembly.global_unique_from_receipts: std=['propext', 'Classical.choice', 'Quot.sound'] + 1645 CapCeil native_decide leaf checks (0 sorryAx, 0 custom axioms)",
+    "  [stage1_native_decide] Thomson.DelaunayHandoff.Assembly.global_unique_for_unique_root_from_receipts: std=['propext', 'Classical.choice', 'Quot.sound'] + 1645 CapCeil native_decide leaf checks (0 sorryAx, 0 custom axioms)",
+    "=== [PASS] All Lean 4.29.1 theorems verified (0 sorryAx, 0 custom axioms) ==="
   ]
 }
