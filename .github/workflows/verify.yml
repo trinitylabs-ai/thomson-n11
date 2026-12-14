@@ -5,9 +5,16 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      reuse_run_id:
+        description: "Optional prior workflow run ID to reuse Stage 1/2 Lean build artifacts from"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   rust-exact-verifier:
@@ -27,8 +34,33 @@ jobs:
       - name: Run Pure-Rust Structural, Partition, Q=2^72 Tree & SHA Verifier
         run: cargo run --release --manifest-path rust-verifier/Cargo.toml -- all data/side_experiments
 
+  lean-cache-check:
+    name: Lean 4.29.1 Stage 0 — Check Prebuilt Cache
+    runs-on: ubuntu-latest
+    outputs:
+      has_prebuilt: ${{ steps.decide.outputs.has_prebuilt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe full ThomsonN11 build cache
+        id: cache-probe
+        uses: actions/cache/restore@v4
+        with:
+          lookup-only: true
+          path: lean/.lake/build
+          key: thomson-n11-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/src/**/*.lean') }}
+      - name: Decide whether Stage 1/2 rebuild is needed
+        id: decide
+        run: |
+          if [ "${{ steps.cache-probe.outputs.cache-hit }}" = "true" ] || [ -n "${{ github.event.inputs.reuse_run_id }}" ]; then
+            echo "has_prebuilt=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_prebuilt=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lean-base:
     name: Lean 4.29.1 Stage 1 — Core, Track A/B Census & Base Modules
+    needs: lean-cache-check
+    if: needs.lean-cache-check.outputs.has_prebuilt != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -74,7 +106,8 @@ jobs:
 
   lean-angle-capceil:
     name: Lean 4.29.1 Stage 2A — Deg78 Angle Grids & CapCeil Windows
-    needs: lean-base
+    needs: [lean-cache-check, lean-base]
+    if: needs.lean-cache-check.outputs.has_prebuilt != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
@@ -127,7 +160,8 @@ jobs:
 
   lean-deg78-sdp:
     name: Lean 4.29.1 Stage 2B — Deg78 Pure-Kernel SDP Star Certificates
-    needs: lean-base
+    needs: [lean-cache-check, lean-base]
+    if: needs.lean-cache-check.outputs.has_prebuilt != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
@@ -178,7 +212,8 @@ jobs:
 
   lean4-kernel-audit:
     name: Lean 4.29.1 Stage 3 — Final Assembly & Axiom Audit
-    needs: [lean-base, lean-angle-capceil, lean-deg78-sdp]
+    needs: [lean-cache-check, lean-base, lean-angle-capceil, lean-deg78-sdp]
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -195,7 +230,23 @@ jobs:
         with:
           path: lean/.lake/packages
           key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
-      - uses: actions/download-artifact@v4
+      - name: Restore full ThomsonN11 build cache if available
+        id: build-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/build
+          key: thomson-n11-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/src/**/*.lean') }}
+      - name: Download Stage 1/2 artifacts from specified prior run
+        if: steps.build-cache.outputs.cache-hit != 'true' && github.event_name == 'workflow_dispatch' && github.event.inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/artifacts
+          merge-multiple: true
+      - name: Download Stage 1/2 artifacts from current run
+        if: steps.build-cache.outputs.cache-hit != 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.reuse_run_id != '')
+        uses: actions/download-artifact@v4
         with:
           path: /tmp/artifacts
           merge-multiple: true
@@ -204,12 +255,15 @@ jobs:
           if [ ! -f "lean/.lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean" ]; then
             (cd lean && lake exe cache get)
           fi
-          mkdir -p lean/.lake/build
-          tar --zstd -xf /tmp/artifacts/lean-base-build.tar.zst -C lean/.lake
-          tar --zstd -xf /tmp/artifacts/lean-angle-capceil.tar.zst -C lean/.lake/build
-          tar --zstd -xf /tmp/artifacts/lean-deg78-sdp.tar.zst -C lean/.lake/build
+          if [ "${{ steps.build-cache.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p lean/.lake/build
+            tar --zstd -xf /tmp/artifacts/lean-base-build.tar.zst -C lean/.lake
+            tar --zstd -xf /tmp/artifacts/lean-angle-capceil.tar.zst -C lean/.lake/build
+            tar --zstd -xf /tmp/artifacts/lean-deg78-sdp.tar.zst -C lean/.lake/build
+          fi
           bash scripts/check_axioms.sh
-      - name: Cache verified ThomsonN11 build for non-Lean commits
+      - name: Save verified ThomsonN11 build to cache
+        if: steps.build-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: lean/.lake/build
