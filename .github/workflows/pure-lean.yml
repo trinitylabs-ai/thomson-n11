@@ -48,7 +48,8 @@ jobs:
           if [ ! -f .lake/build/lib/lean/GlobalAssemblyTriangulated.olean ]; then lake build ThomsonN11; fi
       - name: Install fast arithmetic for reproducing literal inputs
         if: matrix.stage == 'pair'
-        run: python3 -m pip install --only-binary=:all: gmpy2
+        run: |
+          python3 -m pip install --only-binary=:all: gmpy2
       - name: Rebuild from checked sources without any supplemental cache
         run: |
           if [ "${{ matrix.stage }}" = pair ]; then
