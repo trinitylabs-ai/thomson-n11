@@ -19,3 +19,6 @@ __pycache__/
 *.py[cod]
 .venv/
 .DS_Store
+
+# Branch-local incremental Lean objects
+/.lean-cache/

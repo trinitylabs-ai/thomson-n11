@@ -38,3 +38,32 @@ python3 -Bu pure-lean/rebuild.py all --work ../proof-output --jobs 1
 To use independent jobs, run the stages `graphs`, `radius` and `pair`, each with the same work root, followed by `join`. Each stage creates its own output folder and refuses to overwrite an earlier run. The last stage consumes only the three output trees and the pinned base dependencies. It checks the printed axiom sets for the joint theorem, graph exclusions, pair cap and covering radius against propext, Classical.choice and Quot.sound. Inspect the per-module logs under the work root. The [branch workflow](../.github/workflows/pure-lean.yml) rebuilds the supplemental sources on clean runners, reusing only the pinned base build and Mathlib.
 
 The [local axiom report](Joint.axioms.txt) was produced on 2026-12-16 using Lean 4.29.1 with the previously checked local imports. That run checked the new Joint file. Only a successful build from the branch establishes that the package can be rebuilt independently.
+
+## Incremental runs on the proof branch
+
+The branch workflow caches the Linux Lean objects in four separate groups.
+The initial graph, radius and pair objects come from the successful jobs of
+[the original clean run](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/49851286073).
+A still-running job is allowed to finish. Import requires its pinned input
+fingerprint, commit, job ID, successful conclusion, artifact SHA-256 and an
+exact list of regular object files. The joint job checks all three artifact
+indexes and re-reads the public axiom reports even on a full cache hit.
+
+Every entry records a module's input fingerprint and object SHA-256. Inputs
+include the pinned base and toolchain, source and transitive imports. A missing
+or damaged object invalidates its dependents within the group. Source changes
+also propagate through the join. Changes to the literal packs or generator
+conservatively invalidate the pair group. If the compilation flags or trust
+policy change, bump the cache format and retire the original seed keys.
+
+To add downstream self-contained root shell proofs, use new, uniquely named
+flat modules under `pure-lean/root/` with one ordinary import per line. They
+are checked in the join job. Import their entry point in `Joint.lean` to
+actually use them. Adding files does not discharge any hypothesis by itself.
+External input files and custom elaborators require explicit build rules and
+input hashes before use. The existing three groups have independent keys.
+Job summaries report reused and rebuilt module counts.
+
+Only trusted branch jobs should populate caches. Caches may expire or be
+evicted. For an independent uncached check use the `rebuild.py all` command
+above. Run `python3 -B pure-lean/test_ci_cache.py` to check invalidation.

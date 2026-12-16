@@ -34,7 +34,7 @@ def path(name, ext):
 
 def imports(text):
     text = re.sub(r'/-.*?-/|--[^\n]*', '', text, flags=re.S)
-    return re.findall(r'^\s*import\s+([.\w]+)', text, re.M)
+    return re.findall(r'^\s*(?:public\s+)?import\s+([.\w]+)', text, re.M)
 
 def table():
     for key,h in PLAN['lean_base'].items():
@@ -56,9 +56,20 @@ def table():
     ids = {k for v in windows.values() for k in v.get('source_modules',[])}
     pair.need(len(ids)==812 and ids<=INV.keys(), 'incomplete window sources')
     pair.pinned(BASE/'src/CapCeil/Cap55Win.lean',windows['8']['source'])
+    # Optional downstream modules are isolated from the three upstream builds.
+    for f in sorted((HERE/'root').glob('*.lean')):
+        n=f.stem
+        pair.need(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',n) and not f.is_symlink()
+                  and n not in m and not (BASE/'src'/f.name).exists(), 'duplicate or invalid root module '+n)
+        text=f.read_text()
+        for line in re.sub(r'/-.*?-/|--[^\n]*', '', text, flags=re.S).splitlines():
+            if re.search(r'\bimport\b',line):
+                pair.need(re.fullmatch(r'\s*(?:public\s+)?import\s+[.\w]+\s*',line),
+                          'use one import per line in '+n)
+        m[n]={'family':'join', 'imports':imports(text), 'root':True}
     return m
 
-def check_axioms(name,text):
+def targets_for(name):
     targets = {
         'PairOnly':list(pair.NAMES),
         'Link18':['Thomson.Graph18.twelve_closed','Thomson.Price13.global_of_faces19'],
@@ -67,9 +78,12 @@ def check_axioms(name,text):
                       [f'Thomson.CapW{i}.w{i}_row' for i in range(8)],
         'Joint':['Thomson.Price13.global_after_caps','Thomson.Graph18.twelve_closed',
                  'Thomson.Radix.PairPaid.pair_cap','Thomson.CapCeil.radius_exists_lt']}
+    return targets.get(name,[])
+
+def check_axioms(name,text):
     if "declaration uses 'sorry'" in text or 'sorryAx' in text:
         raise RuntimeError('unproved declaration: '+name)
-    for t in targets.get(name,[]):
+    for t in targets_for(name):
         matches = re.findall(re.escape("'"+t+"' depends on axioms:")+r'\s*\[([^\]]*)\]',text)
         if len(matches)!=1 or set(re.split(r',\s*', matches[0].strip())) != TRUST:
             raise RuntimeError('unexpected axiom report for '+t+': '+str(matches))
@@ -84,8 +98,9 @@ def copy_imports(dst, src):
             raise RuntimeError('conflicting module '+str(target))
         target.symlink_to(p)
 
-def run(args):
-    m=table()
+def run(args, *, modules=None, reuse=None):
+    m=table() if modules is None else modules
+    reuse={} if reuse is None else reuse
     def group(n):
         return 'join' if n in FINAL else m[n]['family']
     selected={k for k in m if args.stage=='all' or group(k)==args.stage}
@@ -102,6 +117,14 @@ def run(args):
     work=root/args.stage
     work.mkdir()
     out=work/'out'; out.mkdir()
+    pair.need(reuse.keys() <= selected, 'cache contains unexpected modules')
+    for k,old in reuse.items():
+        dest=out/path(k,'.olean')
+        dest.parent.mkdir(exist_ok=True,parents=True)
+        shutil.copyfile(old,dest)
+    print(f'{args.stage} reused {len(reuse)}/{len(selected)}, rebuilding {len(selected)-len(reuse)}',flush=True)
+    if reuse.keys()==selected and args.stage!='join':
+        return
     paths=[out]
     lean=Path(subprocess.check_output(['lake','env','lean','--print-prefix'],cwd=BASE,text=True).strip())/'bin/lean'
     version=subprocess.check_output([lean,'--version'],text=True)
@@ -144,6 +167,7 @@ def run(args):
         local=env.copy()
         d=HERE/'src'
         if k=='Joint':d=HERE
+        elif m[k].get('root'):d=HERE/'root'
         elif m[k].get('shared'):d=BASE/'src'
         elif group(k)=='pair':d=work
         target=out/path(k,'.olean')
@@ -165,9 +189,9 @@ def run(args):
                 print(k,res.stdout[-6000:],flush=True)
             res.check_returncode()
             check_axioms(k,res.stdout)
-    order=TopologicalSorter(deps)
+    order=TopologicalSorter({k:v-reuse.keys() for k,v in deps.items() if k not in reuse})
     order.prepare()
-    active={};queue=[];done=0
+    active={};queue=[];done=len(reuse)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         while order.is_active():
             queue.extend(sorted(order.get_ready(),reverse=True))
@@ -183,6 +207,19 @@ def run(args):
         if p.is_symlink():p.unlink()
     for k in selected:
         pair.need((out/path(k,'.olean')).is_file(),k)
+    if args.stage=='join':
+        # Check exported declarations from the actual combination of imports,
+        # including on a full cache hit.
+        audit=work/'Audit.lean'
+        audit.write_text('import Joint\n'+'\n'.join(
+            '#print axioms '+t for t in dict.fromkeys(
+                t for name in ['PairOnly','Link18','RadiusFinal','Joint'] for t in targets_for(name)))+'\n')
+        result=subprocess.run([lean,'-j1',audit.name],cwd=work,env=env,text=True,
+                              stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        print(result.stdout,flush=True)
+        result.check_returncode()
+        for name in ['PairOnly','Link18','RadiusFinal','Joint']:
+            check_axioms(name,result.stdout)
     print('OK',args.stage,len(selected),flush=True)
 
 if __name__=='__main__':

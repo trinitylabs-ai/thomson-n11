@@ -1,0 +1,77 @@
+name: Check a Lean proof group
+description: Reuse matching modules, validate new proof terms and save only a successful build
+inputs:
+  stage:
+    required: true
+    description: Proof group name
+  jobs:
+    required: true
+    description: Maximum number of simultaneous Lean processes
+runs:
+  using: composite
+  steps:
+    - name: Resolve source and dependency fingerprints
+      id: plan
+      shell: bash
+      run: |
+        if [[ "${{ inputs.stage }}" == pair ]]; then
+          (cd pair-cap && sha256sum -c --quiet SHA256SUMS)
+        fi
+        python3 -B pure-lean/ci_cache.py key "${{ inputs.stage }}"
+    - name: Restore the most recent compatible proof group
+      uses: actions/cache/restore@v4
+      id: prior
+      with:
+        path: .lean-cache/${{ inputs.stage }}
+        key: n11-olean-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.stage }}-${{ steps.plan.outputs.key }}
+        restore-keys: |
+          n11-olean-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.stage }}-
+    - name: Check the cached objects or import the original successful run
+      id: prepare
+      env:
+        GH_TOKEN: ${{ github.token }}
+      shell: bash
+      run: python3 -Bu pure-lean/ci_cache.py prepare "${{ inputs.stage }}"
+    - name: Install pinned Lean
+      if: steps.prepare.outputs.need_lean == 'true'
+      shell: bash
+      working-directory: lean
+      run: |
+        curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        "$HOME/.elan/bin/lean" --version
+    - uses: actions/cache/restore@v4
+      if: steps.prepare.outputs.need_lean == 'true'
+      with:
+        path: lean/.lake/packages
+        key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+    - uses: actions/cache/restore@v4
+      if: steps.prepare.outputs.need_lean == 'true'
+      with:
+        path: lean/.lake/build
+        key: thomson-n11-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/src/**/*.lean') }}
+    - name: Prepare base dependencies
+      if: steps.prepare.outputs.need_lean == 'true'
+      working-directory: lean
+      shell: bash
+      run: |
+        if [ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then lake exe cache get; fi
+        if [ ! -f .lake/build/lib/lean/GlobalAssemblyTriangulated.olean ]; then lake build ThomsonN11; fi
+        if [[ "${{ inputs.stage }}" == pair ]]; then
+          python3 -m pip install --only-binary=:all: gmpy2
+        fi
+    - name: Check affected modules
+      id: result
+      shell: bash
+      run: |
+        python3 -Bu pure-lean/ci_cache.py build "${{ inputs.stage }}" --jobs "${{ inputs.jobs }}" --work "$RUNNER_TEMP/verified"
+    - name: Publish checked modules
+      if: steps.prior.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .lean-cache/${{ inputs.stage }}
+        key: ${{ steps.prior.outputs.cache-primary-key }}
+    - name: Report module counts
+      shell: bash
+      run: |
+        echo "**${{ inputs.stage }}** reused ${{ steps.result.outputs.reused }} modules and rebuilt ${{ steps.result.outputs.rebuilt }}." >> "$GITHUB_STEP_SUMMARY"
