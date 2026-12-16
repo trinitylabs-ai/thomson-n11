@@ -60,6 +60,118 @@ runs:
         if [[ "${{ inputs.stage }}" == pair ]]; then
           python3 -m pip install --only-binary=:all: gmpy2
         fi
+    - name: Checkpoint covering radius at 50
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '50'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 100
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '100'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 150
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '150'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 200
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '200'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 250
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '250'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 300
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '300'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 350
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '350'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 400
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '400'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 450
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '450'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 500
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '500'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 550
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '550'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 600
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '600'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 650
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '650'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 700
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '700'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 750
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '750'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
+    - name: Checkpoint covering radius at 800
+      if: inputs.stage == 'radius' && steps.prepare.outputs.need_lean == 'true'
+      uses: ./.github/actions/lean-stage/radius-checkpoint
+      with:
+        end: '800'
+        plan: ${{ steps.plan.outputs.key }}
+        jobs: ${{ inputs.jobs }}
     - name: Check affected modules
       id: result
       shell: bash

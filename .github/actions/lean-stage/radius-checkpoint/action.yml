@@ -1,0 +1,43 @@
+name: Save one covering radius checkpoint
+description: Restore or check a group of 50 modules and publish just that group
+inputs:
+  end:
+    description: Number of completed modules including this group
+    required: true
+  plan:
+    description: Fingerprint of the full radius stage
+    required: true
+  jobs:
+    description: Maximum number of simultaneous Lean processes
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore this group
+      id: part
+      uses: actions/cache/restore@v4
+      with:
+        path: .lean-cache/radius-parts/${{ inputs.end }}
+        key: n11-radius-part-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.plan }}-${{ inputs.end }}
+    - name: Validate imports and check missing modules
+      shell: bash
+      env:
+        N: ${{ inputs.end }}
+        WORKERS: ${{ inputs.jobs }}
+      run: |
+        python3 -Bu pure-lean/ci_cache.py checkpoint radius --end "$N" \
+          --work "$RUNNER_TEMP/verified" --jobs "$WORKERS"
+    - name: Save the verified group immediately
+      if: steps.part.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .lean-cache/radius-parts/${{ inputs.end }}
+        key: ${{ steps.part.outputs.cache-primary-key }}
+    - name: Check remote checkpoint availability
+      if: steps.part.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: .lean-cache/radius-parts/${{ inputs.end }}
+        key: ${{ steps.part.outputs.cache-primary-key }}
+        lookup-only: true
+        fail-on-cache-miss: true

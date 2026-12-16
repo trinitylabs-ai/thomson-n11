@@ -42,12 +42,24 @@ The [local axiom report](Joint.axioms.txt) was produced on 2026-12-16 using Lean
 ## Incremental runs on the proof branch
 
 The branch workflow caches the Linux Lean objects in four separate groups.
-The initial graph, radius and pair objects come from the successful jobs of
+The initial graph and pair objects come from the successful jobs of
 [the original clean run](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/49851286073).
 A still-running job is allowed to finish. Import requires its pinned input
 fingerprint, commit, job ID, successful conclusion, artifact SHA-256 and an
 exact list of regular object files. The joint job checks all three artifact
 indexes and re-reads the public axiom reports even on a full cache hit.
+
+The radius job publishes a separate checkpoint for each 50 modules in
+a deterministic topological order. The 16 disjoint groups cover modules
+1 through 800. The last 24 complete the ordinary 824-module radius cache.
+A rerun restores available groups using the same full input fingerprint,
+checks the per-module hashes and imports, and recompiles missing objects.
+A group is uploaded only after the Lean checks for its entire prefix pass.
+The workflow checks remote availability before starting the next group.
+These temporary keys start with `n11-radius-part-v1-`. Only the complete
+`n11-olean-v1-` groups can be used as inputs to the joint job.
+Use **Re-run failed jobs** on this workflow to recover after a runner loss.
+An eviction may require rebuilding more than one group.
 
 Every entry records a module's input fingerprint and object SHA-256. Inputs
 include the pinned base and toolchain, source and transitive imports. A missing
