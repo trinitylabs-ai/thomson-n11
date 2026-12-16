@@ -1,0 +1,40 @@
+# Lean certificates for N = 11
+
+This branch collects the completed pair cap, covering radius and Delaunay
+graph work on top of revision `8e793e7d6a3475b97df80b35b3e365277f9e4783`.
+The separate root shell development is excluded. The base project and its
+release build targets are unchanged.
+
+## Scope
+
+| Entry point | Result and assumptions |
+| --- | --- |
+| [PairOnly](../pair-cap/core/PairOnly.lean) | `Thomson.Radix.PairPaid.prices` supplies the physical prices. For collision-free, stationary unit configurations with energy at most `comparisonU`, every distinct pair has dot product strictly below 5667263/10000000. |
+| [Ceilings](src/CapCeil/Ceilings.lean) and [RadiusFinal](src/RadiusFinal.lean) | The nine covering windows certify `physical_rows`. For the same competitors the covering radius exists and is strictly below 103/2 degrees. Window 8 reuses the base proof. |
+| [Next](src/Next.lean) | `Thomson.Graph18.twelve_closed` excludes the registered cells for IDs 0, 18, 20, 45, 78, 79, 101, 259, 260, 271, 962 and 966, subject to the physical registration assumptions. |
+| [Link18](src/Link18.lean) | The shared dual for 13 more graphs depends on 46 face support inequalities. These graphs remain conditional. |
+| [Joint](Joint.lean) | `Thomson.Price13.global_after_caps` supplies both cap inputs to the graph assembly. Its hypotheses still include the root bands, 46 face inequalities and the other 19 graphs. |
+
+These results do not constitute an unconditional pure Lean proof of the global theorem. The axiom checks apply to the displayed declarations. Some unrelated declarations in the original base project use native computation. The nine early graph helper modules are also checked individually. Their declarations occur in consolidated form in GraphSeven and should not be imported alongside it.
+
+## Replay
+
+The [pair package](../pair-cap/README.md) contains 4,918 Lean modules, a literal decoder and the packed inputs for the 344 groups of regenerated sums. The [inventory](inventory.json) covers 61 graph modules and 819 covering and integration modules. [Window data](windows.json) records the source sets, assumptions and reported margins. The six unmodified base modules downstream of the new Cap3Geom are rebuilt with it. Files under `src/CapCeil` replace selected modules only in the isolated output directory.
+
+Use Python 3.10 or newer with XZ support. Install gmpy2 for faster generation of integer inputs. The integrity check validates the pinned base sources, imports, literal hashes and one sample of generated sums. It does not run Lean.
+
+```sh
+(cd pair-cap && sha256sum --check --quiet SHA256SUMS)
+python3 -B pure-lean/rebuild.py check
+```
+
+Install Lean 4.29.1 and prepare the base as described in the [project instructions](../docs/REPRODUCING.md). In a clean checkout, the following builds the supplements in an empty directory outside the checkout. No local research database or mathematical solver is used.
+
+```sh
+(cd lean && lake exe cache get && lake build ThomsonN11)
+python3 -Bu pure-lean/rebuild.py all --work ../proof-output --jobs 1
+```
+
+To use independent jobs, run the stages `graphs`, `radius` and `pair`, each with the same work root, followed by `join`. Each stage creates its own output folder and refuses to overwrite an earlier run. The last stage consumes only the three output trees and the pinned base dependencies. It checks the printed axiom sets for the joint theorem, graph exclusions, pair cap and covering radius against propext, Classical.choice and Quot.sound. Inspect the per-module logs under the work root. The [branch workflow](../.github/workflows/pure-lean.yml) rebuilds the supplemental sources on clean runners, reusing only the pinned base build and Mathlib.
+
+The [local axiom report](Joint.axioms.txt) was produced on 2026-12-16 using Lean 4.29.1 with the previously checked local imports. That run checked the new Joint file. Only a successful build from the branch establishes that the package can be rebuilt independently.

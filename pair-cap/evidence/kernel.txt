@@ -1,0 +1,7 @@
+Thomson.Radix.PairPaid.prices : Thomson.CapChain.PhysicalPrices Thomson.DelaunayHandoff.comparisonU
+'Thomson.Radix.PairPaid.prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thomson.Radix.PairPaid.pair_cap (p : Thomson.Configuration 11) (hs : Thomson.OnUnitSphere p)
+  (hc : Thomson.NoCollisions p) (st : Thomson.Stationary p)
+  (hu : Thomson.energy p ≤ Thomson.DelaunayHandoff.comparisonU) (i j : Fin 11) :
+  i < j → Thomson.dot (p i) (p j) < 5667263 / 10000000
+'Thomson.Radix.PairPaid.pair_cap' depends on axioms: [propext, Classical.choice, Quot.sound]

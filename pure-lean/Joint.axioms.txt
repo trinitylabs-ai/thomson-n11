@@ -1,0 +1,10 @@
+'Thomson.Price13.global_after_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thomson.Graph18.twelve_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thomson.Radix.PairPaid.pair_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Thomson.CapCeil.radius_exists_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thomson.Price13.global_after_caps (bands : Thomson.DelaunayHandoff.RootCover.ExternalBands)
+  (h : ∀ k ∈ Thomson.Price13.Rows.used, Thomson.Price13.Rows.support k)
+  (individual : Thomson.Graph18.GraphObligations Thomson.Graph18.four)
+  (small : Thomson.Graph18.GraphObligations Thomson.Graph18.small11)
+  (large : Thomson.Graph18.GraphObligations Thomson.Graph18.large4) :
+  ∃ z, Thomson.DelaunayHandoff.PhysicalRootFacts z ∧ Thomson.IsGlobalMinimum (ThomsonN11ChartData.configuration z)

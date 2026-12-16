@@ -1,0 +1,234 @@
+import CapCeil.CapW4WProof
+import CapCeil.CapW4Support
+namespace Thomson.CapW4
+open Thomson.Sem Thomson.Star Thomson.DualCert Thomson.StarInst Thomson.Cap3 Thomson.CapFast
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+open Thomson.Cap55 (legS)
+open Thomson.Cap7 (cstOK2)
+theorem all_wchks_ok : checkWSpecsZ W S_W wSpecs = true := polynomials_ok
+
+theorem wchk_0 : W.getD 0 [] = one3 :=
+  checkWSpecsZ_plain all_wchks_ok 0 _ (by decide) rfl
+theorem wchk_1 : W.getD 1 [] = [((0, 0, 0), 1), ((1, 0, 0), 1)] :=
+  checkWSpecsZ_plain all_wchks_ok 1 _ (by decide) rfl
+theorem wchk_2 : W.getD 2 [] = [((0, 0, 0), 1), ((1, 0, 0), -1)] :=
+  checkWSpecsZ_plain all_wchks_ok 2 _ (by decide) rfl
+theorem wchk_3 : W.getD 3 [] = [((0, 0, 0), 1 / 2), ((2, 0, 0), -1 / 2)] :=
+  checkWSpecsZ_plain all_wchks_ok 3 _ (by decide) rfl
+theorem wchk_4 : W.getD 4 [] = [((0, 0, 0), 1 / 2), ((0, 2, 0), -1 / 2)] :=
+  checkWSpecsZ_plain all_wchks_ok 4 _ (by decide) rfl
+theorem wchk_5 : W.getD 5 [] = [((0, 0, 0), 1 / 2), ((0, 0, 2), -1 / 2)] :=
+  checkWSpecsZ_plain all_wchks_ok 5 _ (by decide) rfl
+theorem wchk_6 : W.getD 6 [] = (uvt sc 0 0 2).det :=
+  checkWSpecsZ_plain all_wchks_ok 6 _ (by decide) rfl
+theorem wchk_7 : W.getD 7 [] = (uvt sc 0 1 3).det :=
+  checkWSpecsZ_plain all_wchks_ok 7 _ (by decide) rfl
+theorem wchk_8 : W.getD 8 [] = (uvt sc 1 1 4).det :=
+  checkWSpecsZ_plain all_wchks_ok 8 _ (by decide) rfl
+theorem wchk_9 : W.getD 9 [] = (uvt sc 2 2 2).det :=
+  checkWSpecsZ_plain all_wchks_ok 9 _ (by decide) rfl
+theorem wchk_10 : W.getD 10 [] = linN [(1, (uvt sc 0 1 3).u), (-1, (uvt sc 0 1 3).v)] :=
+  checkWSpecsZ_plain all_wchks_ok 10 _ (by decide) rfl
+theorem wchk_11 : W.getD 11 [] = mulN (linN [(1, one3), (-1, [((1, 0, 0), 1)])]) (linN [(1, one3), (-1, [((0, 1, 0), 1)])]) :=
+  checkWSpecsZ_plain all_wchks_ok 11 _ (by decide) rfl
+theorem wchk_12 : W.getD 12 [] = mulN (linN [(1, one3), (-1, [((1, 0, 0), 1)])]) (linN [(1, one3), (1, [((0, 1, 0), 1)])]) :=
+  checkWSpecsZ_plain all_wchks_ok 12 _ (by decide) rfl
+theorem wchk_13 : W.getD 13 [] = mulN (linN [(1, one3), (1, [((1, 0, 0), 1)])]) (linN [(1, one3), (-1, [((0, 1, 0), 1)])]) :=
+  checkWSpecsZ_plain all_wchks_ok 13 _ (by decide) rfl
+theorem wchk_14 : W.getD 14 [] = mulN (linN [(1, one3), (1, [((1, 0, 0), 1)])]) (linN [(1, one3), (1, [((0, 1, 0), 1)])]) :=
+  checkWSpecsZ_plain all_wchks_ok 14 _ (by decide) rfl
+theorem wchk_15 : W.getD 15 [] = linN [(4, mulN (uvt sc 0 0 2).u (uvt sc 0 0 2).u), (-1, one3), (-3, (uvt sc 0 0 2).t)] :=
+  checkWSpecsZ_plain all_wchks_ok 15 _ (by decide) rfl
+theorem wchk_16 : W.getD 16 [] = linN [(1, (uvt sc 2 2 2).det), (-((6052931 / 10000000 : ℚ) ^ 2), triD_cs (uvt sc 2 2 2))] :=
+  checkWSpecsZ_plain all_wchks_ok 16 _ (by decide) rfl
+theorem wchk_17 : W.getD 17 [] = linN [(-1, (uvt sc 2 2 2).det), ((3043809 / 5000000 : ℚ) ^ 2, triD_cs (uvt sc 2 2 2))] :=
+  checkWSpecsZ_plain all_wchks_ok 17 _ (by decide) rfl
+theorem wchk_18 : W.getD 18 [] = linN [(1, one3), (1, (uvt sc 2 2 2).t), (-1, (uvt sc 2 2 2).u), (-1, (uvt sc 2 2 2).v)] :=
+  checkWSpecsZ_plain all_wchks_ok 18 _ (by decide) rfl
+theorem wchk_19 : W.getD 19 [] = powN (uvt sc 0 0 2).su 1 :=
+  checkWSpecsZ_plain all_wchks_ok 19 _ (by decide) rfl
+theorem wchk_20 : W.getD 20 [] = powN (uvt sc 0 0 2).su 2 :=
+  checkWSpecsZ_powStep all_wchks_ok 20 19 1 0xb5e620f480000 ((uvt sc 0 0 2).su) wchk_19 (by decide) rfl
+theorem wchk_21 : W.getD 21 [] = powN (uvt sc 0 0 2).su 3 :=
+  checkWSpecsZ_powStep all_wchks_ok 21 20 2 0xb5e620f480000 ((uvt sc 0 0 2).su) wchk_20 (by decide) rfl
+theorem wchk_22 : W.getD 22 [] = powN (uvt sc 0 0 2).su 4 :=
+  checkWSpecsZ_powStep all_wchks_ok 22 21 3 0xb5e620f480000 ((uvt sc 0 0 2).su) wchk_21 (by decide) rfl
+theorem wchk_23 : W.getD 23 [] = powN (uvt sc 0 0 2).su 5 :=
+  checkWSpecsZ_powStep all_wchks_ok 23 22 4 0xb5e620f480000 ((uvt sc 0 0 2).su) wchk_22 (by decide) rfl
+theorem wchk_24 : W.getD 24 [] = powN (uvt sc 0 0 2).su 6 :=
+  checkWSpecsZ_powStep all_wchks_ok 24 23 5 0xb5e620f480000 ((uvt sc 0 0 2).su) wchk_23 (by decide) rfl
+theorem wchk_25 : W.getD 25 [] = powN (uvt sc 0 0 2).su 7 :=
+  checkWSpecsZ_powStep all_wchks_ok 25 24 6 0xb5e620f480000 ((uvt sc 0 0 2).su) wchk_24 (by decide) rfl
+theorem wchk_26 : W.getD 26 [] = powN (uvt sc 1 1 4).su 1 :=
+  checkWSpecsZ_plain all_wchks_ok 26 _ (by decide) rfl
+theorem wchk_27 : W.getD 27 [] = powN (uvt sc 1 1 4).su 2 :=
+  checkWSpecsZ_powStep all_wchks_ok 27 26 1 0xb5e620f480000 ((uvt sc 1 1 4).su) wchk_26 (by decide) rfl
+theorem wchk_28 : W.getD 28 [] = powN (uvt sc 1 1 4).su 3 :=
+  checkWSpecsZ_powStep all_wchks_ok 28 27 2 0xb5e620f480000 ((uvt sc 1 1 4).su) wchk_27 (by decide) rfl
+theorem wchk_29 : W.getD 29 [] = powN (uvt sc 1 1 4).su 4 :=
+  checkWSpecsZ_powStep all_wchks_ok 29 28 3 0xb5e620f480000 ((uvt sc 1 1 4).su) wchk_28 (by decide) rfl
+theorem wchk_30 : W.getD 30 [] = powN (uvt sc 1 1 4).su 5 :=
+  checkWSpecsZ_powStep all_wchks_ok 30 29 4 0xb5e620f480000 ((uvt sc 1 1 4).su) wchk_29 (by decide) rfl
+theorem wchk_31 : W.getD 31 [] = powN (uvt sc 1 1 4).su 6 :=
+  checkWSpecsZ_powStep all_wchks_ok 31 30 5 0xb5e620f480000 ((uvt sc 1 1 4).su) wchk_30 (by decide) rfl
+theorem wchk_32 : W.getD 32 [] = powN (uvt sc 1 1 4).su 7 :=
+  checkWSpecsZ_powStep all_wchks_ok 32 31 6 0xb5e620f480000 ((uvt sc 1 1 4).su) wchk_31 (by decide) rfl
+theorem wchk_33 : W.getD 33 [] = (uvt sc 0 0 2).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 33 _ (by decide) rfl
+theorem wchk_34 : W.getD 34 [] = (uvt sc 0 0 2).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 34 33 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 0 2) wchk_33 (by decide) rfl
+theorem wchk_35 : W.getD 35 [] = (uvt sc 0 0 2).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 35 1 33 34 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 0 2) wchk_33 wchk_34 (by decide) rfl
+theorem wchk_36 : W.getD 36 [] = (uvt sc 0 0 2).q 4 :=
+  checkWSpecsZ_qStep all_wchks_ok 36 2 34 35 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 0 2) wchk_34 wchk_35 (by decide) rfl
+theorem wchk_37 : W.getD 37 [] = (uvt sc 0 0 2).q 5 :=
+  checkWSpecsZ_qStep all_wchks_ok 37 3 35 36 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 0 2) wchk_35 wchk_36 (by decide) rfl
+theorem wchk_38 : W.getD 38 [] = (uvt sc 0 0 2).q 6 :=
+  checkWSpecsZ_qStep all_wchks_ok 38 4 36 37 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 0 2) wchk_36 wchk_37 (by decide) rfl
+theorem wchk_39 : W.getD 39 [] = (uvt sc 0 0 2).q 7 :=
+  checkWSpecsZ_qStep all_wchks_ok 39 5 37 38 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 0 2) wchk_37 wchk_38 (by decide) rfl
+theorem wchk_40 : W.getD 40 [] = (uvt sc 0 1 3).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 40 _ (by decide) rfl
+theorem wchk_41 : W.getD 41 [] = (uvt sc 0 1 3).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 41 40 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 1 3) wchk_40 (by decide) rfl
+theorem wchk_42 : W.getD 42 [] = (uvt sc 0 1 3).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 42 1 40 41 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 1 3) wchk_40 wchk_41 (by decide) rfl
+theorem wchk_43 : W.getD 43 [] = (uvt sc 0 1 3).q 4 :=
+  checkWSpecsZ_qStep all_wchks_ok 43 2 41 42 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 1 3) wchk_41 wchk_42 (by decide) rfl
+theorem wchk_44 : W.getD 44 [] = (uvt sc 0 1 3).q 5 :=
+  checkWSpecsZ_qStep all_wchks_ok 44 3 42 43 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 1 3) wchk_42 wchk_43 (by decide) rfl
+theorem wchk_45 : W.getD 45 [] = (uvt sc 0 1 3).q 6 :=
+  checkWSpecsZ_qStep all_wchks_ok 45 4 43 44 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 1 3) wchk_43 wchk_44 (by decide) rfl
+theorem wchk_46 : W.getD 46 [] = (uvt sc 0 1 3).q 7 :=
+  checkWSpecsZ_qStep all_wchks_ok 46 5 44 45 0x1312d00 0x1312d00 0x1312d00 (uvt sc 0 1 3) wchk_44 wchk_45 (by decide) rfl
+theorem wchk_47 : W.getD 47 [] = (uvt sc 1 1 4).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 47 _ (by decide) rfl
+theorem wchk_48 : W.getD 48 [] = (uvt sc 1 1 4).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 48 47 0x1312d00 0x1312d00 0x1312d00 (uvt sc 1 1 4) wchk_47 (by decide) rfl
+theorem wchk_49 : W.getD 49 [] = (uvt sc 1 1 4).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 49 1 47 48 0x1312d00 0x1312d00 0x1312d00 (uvt sc 1 1 4) wchk_47 wchk_48 (by decide) rfl
+theorem wchk_50 : W.getD 50 [] = (uvt sc 1 1 4).q 4 :=
+  checkWSpecsZ_qStep all_wchks_ok 50 2 48 49 0x1312d00 0x1312d00 0x1312d00 (uvt sc 1 1 4) wchk_48 wchk_49 (by decide) rfl
+theorem wchk_51 : W.getD 51 [] = (uvt sc 1 1 4).q 5 :=
+  checkWSpecsZ_qStep all_wchks_ok 51 3 49 50 0x1312d00 0x1312d00 0x1312d00 (uvt sc 1 1 4) wchk_49 wchk_50 (by decide) rfl
+theorem wchk_52 : W.getD 52 [] = (uvt sc 1 1 4).q 6 :=
+  checkWSpecsZ_qStep all_wchks_ok 52 4 50 51 0x1312d00 0x1312d00 0x1312d00 (uvt sc 1 1 4) wchk_50 wchk_51 (by decide) rfl
+theorem wchk_53 : W.getD 53 [] = (uvt sc 1 1 4).q 7 :=
+  checkWSpecsZ_qStep all_wchks_ok 53 5 51 52 0x1312d00 0x1312d00 0x1312d00 (uvt sc 1 1 4) wchk_51 wchk_52 (by decide) rfl
+theorem wchk_54 : W.getD 54 [] = (uvtPBB sc).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 54 _ (by decide) rfl
+theorem wchk_55 : W.getD 55 [] = (uvtPBB sc).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 55 54 0x1312d00 0x1312d00 0x1312d00 (uvtPBB sc) wchk_54 (by decide) rfl
+theorem wchk_56 : W.getD 56 [] = (uvtPBB sc).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 56 1 54 55 0x1312d00 0x1312d00 0x1312d00 (uvtPBB sc) wchk_54 wchk_55 (by decide) rfl
+theorem wchk_57 : W.getD 57 [] = (uvtPBO sc).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 57 _ (by decide) rfl
+theorem wchk_58 : W.getD 58 [] = (uvtPBO sc).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 58 57 0x1312d00 0x1312d00 0x1312d00 (uvtPBO sc) wchk_57 (by decide) rfl
+theorem wchk_59 : W.getD 59 [] = (uvtPBO sc).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 59 1 57 58 0x1312d00 0x1312d00 0x1312d00 (uvtPBO sc) wchk_57 wchk_58 (by decide) rfl
+theorem wchk_60 : W.getD 60 [] = (uvtPOB sc).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 60 _ (by decide) rfl
+theorem wchk_61 : W.getD 61 [] = (uvtPOB sc).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 61 60 0x1312d00 0x1312d00 0x1312d00 (uvtPOB sc) wchk_60 (by decide) rfl
+theorem wchk_62 : W.getD 62 [] = (uvtPOB sc).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 62 1 60 61 0x1312d00 0x1312d00 0x1312d00 (uvtPOB sc) wchk_60 wchk_61 (by decide) rfl
+theorem wchk_63 : W.getD 63 [] = (uvtPOO sc).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 63 _ (by decide) rfl
+theorem wchk_64 : W.getD 64 [] = (uvtPOO sc).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 64 63 0x1312d00 0x1312d00 0x1312d00 (uvtPOO sc) wchk_63 (by decide) rfl
+theorem wchk_65 : W.getD 65 [] = (uvtPOO sc).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 65 1 63 64 0x1312d00 0x1312d00 0x1312d00 (uvtPOO sc) wchk_63 wchk_64 (by decide) rfl
+theorem wchk_66 : W.getD 66 [] = (uvtQyzx sc).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 66 _ (by decide) rfl
+theorem wchk_67 : W.getD 67 [] = (uvtQyzx sc).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 67 66 0x1312d00 0x1312d00 0x1312d00 (uvtQyzx sc) wchk_66 (by decide) rfl
+theorem wchk_68 : W.getD 68 [] = (uvtQyzx sc).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 68 1 66 67 0x1312d00 0x1312d00 0x1312d00 (uvtQyzx sc) wchk_66 wchk_67 (by decide) rfl
+theorem wchk_69 : W.getD 69 [] = (uvtQxzy sc).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 69 _ (by decide) rfl
+theorem wchk_70 : W.getD 70 [] = (uvtQxzy sc).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 70 69 0x1312d00 0x1312d00 0x1312d00 (uvtQxzy sc) wchk_69 (by decide) rfl
+theorem wchk_71 : W.getD 71 [] = (uvtQxzy sc).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 71 1 69 70 0x1312d00 0x1312d00 0x1312d00 (uvtQxzy sc) wchk_69 wchk_70 (by decide) rfl
+theorem wchk_72 : W.getD 72 [] = (uvt sc 2 2 2).q 1 :=
+  checkWSpecsZ_plain all_wchks_ok 72 _ (by decide) rfl
+theorem wchk_73 : W.getD 73 [] = (uvt sc 2 2 2).q 2 :=
+  checkWSpecsZ_q2 all_wchks_ok 73 72 0x1312d00 0x1312d00 0x1312d00 (uvt sc 2 2 2) wchk_72 (by decide) rfl
+theorem wchk_74 : W.getD 74 [] = (uvt sc 2 2 2).q 3 :=
+  checkWSpecsZ_qStep all_wchks_ok 74 1 72 73 0x1312d00 0x1312d00 0x1312d00 (uvt sc 2 2 2) wchk_72 wchk_73 (by decide) rfl
+theorem wchk_75 : W.getD 75 [] = powN (uvtT2 sc).su 1 :=
+  checkWSpecsZ_plain all_wchks_ok 75 _ (by decide) rfl
+theorem wchk_76 : W.getD 76 [] = powN (uvtT2 sc).su 2 :=
+  checkWSpecsZ_powStep all_wchks_ok 76 75 1 0xb5e620f480000 ((uvtT2 sc).su) wchk_75 (by decide) rfl
+theorem wchk_77 : W.getD 77 [] = powN (uvtT2 sc).su 3 :=
+  checkWSpecsZ_powStep all_wchks_ok 77 76 2 0xb5e620f480000 ((uvtT2 sc).su) wchk_76 (by decide) rfl
+theorem wchk_78 : W.getD 78 [] = (legS (crd3 sc 0 0) 1).1 :=
+  checkWSpecsZ_plain all_wchks_ok 78 _ (by decide) rfl
+theorem wchk_79 : W.getD 79 [] = (legS (crd3 sc 0 0) 2).1 :=
+  checkWSpecsZ_leg2 all_wchks_ok 79 78 0x1312d00 (crd3 sc 0 0) wchk_78 (by decide) rfl
+theorem wchk_80 : W.getD 80 [] = (legS (crd3 sc 0 0) 3).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 80 1 78 79 0x1312d00 (crd3 sc 0 0) wchk_78 wchk_79 (by decide) rfl
+theorem wchk_81 : W.getD 81 [] = (legS (crd3 sc 0 0) 4).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 81 2 79 80 0x1312d00 (crd3 sc 0 0) wchk_79 wchk_80 (by decide) rfl
+theorem wchk_82 : W.getD 82 [] = (legS (crd3 sc 0 0) 5).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 82 3 80 81 0x1312d00 (crd3 sc 0 0) wchk_80 wchk_81 (by decide) rfl
+theorem wchk_83 : W.getD 83 [] = (legS (crd3 sc 0 0) 6).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 83 4 81 82 0x1312d00 (crd3 sc 0 0) wchk_81 wchk_82 (by decide) rfl
+theorem wchk_84 : W.getD 84 [] = (legS (crd3 sc 0 0) 7).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 84 5 82 83 0x1312d00 (crd3 sc 0 0) wchk_82 wchk_83 (by decide) rfl
+theorem wchk_85 : W.getD 85 [] = (legS (crd3 sc 0 0) 8).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 85 6 83 84 0x1312d00 (crd3 sc 0 0) wchk_83 wchk_84 (by decide) rfl
+theorem wchk_86 : W.getD 86 [] = (legS (crd3 sc 0 0) 9).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 86 7 84 85 0x1312d00 (crd3 sc 0 0) wchk_84 wchk_85 (by decide) rfl
+theorem wchk_87 : W.getD 87 [] = (legS (crd3 sc 0 0) 10).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 87 8 85 86 0x1312d00 (crd3 sc 0 0) wchk_85 wchk_86 (by decide) rfl
+theorem wchk_88 : W.getD 88 [] = (legS (crd3 sc 0 0) 11).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 88 9 86 87 0x1312d00 (crd3 sc 0 0) wchk_86 wchk_87 (by decide) rfl
+theorem wchk_89 : W.getD 89 [] = (legS (crd3 sc 1 0) 1).1 :=
+  checkWSpecsZ_plain all_wchks_ok 89 _ (by decide) rfl
+theorem wchk_90 : W.getD 90 [] = (legS (crd3 sc 1 0) 2).1 :=
+  checkWSpecsZ_leg2 all_wchks_ok 90 89 0x1312d00 (crd3 sc 1 0) wchk_89 (by decide) rfl
+theorem wchk_91 : W.getD 91 [] = (legS (crd3 sc 1 0) 3).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 91 1 89 90 0x1312d00 (crd3 sc 1 0) wchk_89 wchk_90 (by decide) rfl
+theorem wchk_92 : W.getD 92 [] = (legS (crd3 sc 1 0) 4).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 92 2 90 91 0x1312d00 (crd3 sc 1 0) wchk_90 wchk_91 (by decide) rfl
+theorem wchk_93 : W.getD 93 [] = (legS (crd3 sc 1 0) 5).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 93 3 91 92 0x1312d00 (crd3 sc 1 0) wchk_91 wchk_92 (by decide) rfl
+theorem wchk_94 : W.getD 94 [] = (legS (crd3 sc 1 0) 6).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 94 4 92 93 0x1312d00 (crd3 sc 1 0) wchk_92 wchk_93 (by decide) rfl
+theorem wchk_95 : W.getD 95 [] = (legS (crd3 sc 1 0) 7).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 95 5 93 94 0x1312d00 (crd3 sc 1 0) wchk_93 wchk_94 (by decide) rfl
+theorem wchk_96 : W.getD 96 [] = (legS (crd3 sc 1 0) 8).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 96 6 94 95 0x1312d00 (crd3 sc 1 0) wchk_94 wchk_95 (by decide) rfl
+theorem wchk_97 : W.getD 97 [] = (legS (crd3 sc 1 0) 9).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 97 7 95 96 0x1312d00 (crd3 sc 1 0) wchk_95 wchk_96 (by decide) rfl
+theorem wchk_98 : W.getD 98 [] = (legS (crd3 sc 1 0) 10).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 98 8 96 97 0x1312d00 (crd3 sc 1 0) wchk_96 wchk_97 (by decide) rfl
+theorem wchk_99 : W.getD 99 [] = (legS (crd3 sc 1 0) 11).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 99 9 97 98 0x1312d00 (crd3 sc 1 0) wchk_97 wchk_98 (by decide) rfl
+theorem wchk_100 : W.getD 100 [] = (legS (crd3 sc 2 2) 1).1 :=
+  checkWSpecsZ_plain all_wchks_ok 100 _ (by decide) rfl
+theorem wchk_101 : W.getD 101 [] = (legS (crd3 sc 2 2) 2).1 :=
+  checkWSpecsZ_leg2 all_wchks_ok 101 100 0x1312d00 (crd3 sc 2 2) wchk_100 (by decide) rfl
+theorem wchk_102 : W.getD 102 [] = (legS (crd3 sc 2 2) 3).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 102 1 100 101 0x1312d00 (crd3 sc 2 2) wchk_100 wchk_101 (by decide) rfl
+theorem wchk_103 : W.getD 103 [] = (legS (crd3 sc 2 2) 4).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 103 2 101 102 0x1312d00 (crd3 sc 2 2) wchk_101 wchk_102 (by decide) rfl
+theorem wchk_104 : W.getD 104 [] = (legS (crd3 sc 2 2) 5).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 104 3 102 103 0x1312d00 (crd3 sc 2 2) wchk_102 wchk_103 (by decide) rfl
+theorem wchk_105 : W.getD 105 [] = (legS (crd3 sc 2 2) 6).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 105 4 103 104 0x1312d00 (crd3 sc 2 2) wchk_103 wchk_104 (by decide) rfl
+theorem wchk_106 : W.getD 106 [] = (legS (crd3 sc 2 2) 7).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 106 5 104 105 0x1312d00 (crd3 sc 2 2) wchk_104 wchk_105 (by decide) rfl
+theorem wchk_107 : W.getD 107 [] = (legS (crd3 sc 2 2) 8).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 107 6 105 106 0x1312d00 (crd3 sc 2 2) wchk_105 wchk_106 (by decide) rfl
+theorem wchk_108 : W.getD 108 [] = (legS (crd3 sc 2 2) 9).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 108 7 106 107 0x1312d00 (crd3 sc 2 2) wchk_106 wchk_107 (by decide) rfl
+theorem wchk_109 : W.getD 109 [] = (legS (crd3 sc 2 2) 10).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 109 8 107 108 0x1312d00 (crd3 sc 2 2) wchk_107 wchk_108 (by decide) rfl
+theorem wchk_110 : W.getD 110 [] = (legS (crd3 sc 2 2) 11).1 :=
+  checkWSpecsZ_legStep all_wchks_ok 110 9 108 109 0x1312d00 (crd3 sc 2 2) wchk_108 wchk_109 (by decide) rfl
+
+end Thomson.CapW4

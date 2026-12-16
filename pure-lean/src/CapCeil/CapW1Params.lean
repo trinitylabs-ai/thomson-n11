@@ -1,0 +1,132 @@
+import CapCeil.CapW1Setup
+
+/-! # w1: pure-kernel direct-spec scaled-`ℤ` sparse dual certificate check (`decide +kernel`) -/
+
+namespace Thomson.CapW1
+open Thomson.Sem Thomson.Star Thomson.DualCert Thomson.StarInst Thomson.Cap3 Thomson.CapFast
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+def D_w : ℤ := 0x2d413cccfe77992100000000000000000000
+def S_tb : ℤ := 0x7ffebbc55e89082694d3fe595b50000000
+def S_w : ℤ := 0xe35fa931a0000
+def S_ch : ℤ := 0x6c9dbee7d4c25ee005af75589a8ded2135e
+def S_uni : ℤ := 0x606931eaeb7422810330a476e139673a240572ad32e7c318fd93aaf4f808d5c8badaf024267137fc30177390e68f08d4251774b946e3abd9ea39d56fb7c38861b5b2d7331f07f8395418bbe9446c71700cae198a7d67318111084c66ab687aec228d63ac8f760d80cbeed0d05d6b819c90f10d75e1f79fac7baff1011f1fae2c92379c6b01c791a8c6708119634673e87c4b23ebbce65e4cae4d2344b6888b31ebfaf3297ecbe4a4959bae0bdd3ff4dd633be8426c14b8c279ba5f30d06d14ec1e8caac693e669167e7128c8714923b0e03cf5088bebee043b5f707f00b818bce409494a941aaf90d227628c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+def D_row : ℤ := 0x1fd1b8fb835746b1608481e168bed6b5735e66ad8df35fe56a58eaff8505a13a41f8d83f89f6375e46abb1f58f2b80a63d3440f4f953f4b22acb75e2791f2cabc235dd3476a102b53e97364da2d3e4d3779f15dac7bba16cf37ea9de91f63009a363e767ca1fffa9f492c8ee73f70640bd6eb03e65f328fd5e826066bfc8d720855c24eb00360268416fae1d4e4fee65c9b4968bc3f3274f841202a2601eba1c85051f0bd3eb13ae807c36326d66e62094ba3ca4a76924caa8498662af5cfb4f7636a834cf7f4b8d8ed21471cd72b8a06fb5e09132c4d7cc445ba14ab2a6ddb6c5b8a1f418fd84f4d57622f15b5647c9d5a49b161214a5d695fdbbc06180c928b8519fc397b1131831a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+def D_lim : ℤ := 0x8000000
+
+def specBlks : List SpecBlk := [
+  ⟨17, b0L, s0⟩,
+  ⟨17, b1L, s1⟩,
+  ⟨17, b2L, s2⟩,
+  ⟨17, b3L, s3⟩,
+  ⟨17, b4L, s4⟩,
+  ⟨17, b5L, s5⟩,
+  ⟨17, b6L, s6⟩,
+  ⟨17, b7L, s7⟩,
+  ⟨17, b8L, s8⟩,
+  ⟨17, b9L, s9⟩,
+  ⟨8, b10L, s10⟩,
+  ⟨6, b11L, s11⟩,
+  ⟨7, b12L, s12⟩,
+  ⟨7, b13L, s13⟩,
+  ⟨36, b14L, s14⟩,
+  ⟨21, b15L, s15⟩,
+  ⟨28, b16L, s16⟩,
+  ⟨28, b17L, s17⟩,
+  ⟨28, b18L, s18⟩,
+  ⟨28, b19L, s19⟩,
+  ⟨28, b20L, s20⟩,
+  ⟨28, b21L, s21⟩,
+  ⟨28, b22L, s22⟩,
+  ⟨28, b23L, s23⟩,
+  ⟨59, b24L, s24⟩,
+  ⟨41, b25L, s25⟩,
+  ⟨34, b26L, s26⟩,
+  ⟨22, b27L, s27⟩,
+  ⟨42, b28L, s28⟩,
+  ⟨28, b29L, s29⟩,
+  ⟨42, b30L, s30⟩,
+  ⟨28, b31L, s31⟩,
+  ⟨42, b32L, s32⟩,
+  ⟨28, b33L, s33⟩,
+  ⟨56, b34L, s34⟩,
+  ⟨56, b35L, s35⟩,
+  ⟨6, b36L, s36⟩,
+  ⟨16, b37L, s37⟩,
+  ⟨14, b38L, s38⟩,
+  ⟨12, b39L, s39⟩,
+  ⟨10, b40L, s40⟩,
+  ⟨8, b41L, s41⟩,
+  ⟨6, b42L, s42⟩,
+  ⟨4, b43L, s43⟩,
+  ⟨2, b44L, s44⟩,
+  ⟨3, b45L, s45⟩,
+  ⟨3, b46L, s46⟩,
+  ⟨3, b47L, s47⟩,
+  ⟨3, b48L, s48⟩,
+  ⟨3, b49L, s49⟩,
+  ⟨3, b50L, s50⟩,
+  ⟨3, b51L, s51⟩,
+  ⟨3, b52L, s52⟩,
+  ⟨3, b53L, s53⟩,
+  ⟨3, b54L, s54⟩,
+  ⟨3, b55L, s55⟩,
+  ⟨20, b56L, s56⟩,
+  ⟨4, b57L, s57⟩,
+  ⟨10, b58L, s58⟩,
+  ⟨20, b59L, s59⟩,
+  ⟨4, b60L, s60⟩,
+  ⟨10, b61L, s61⟩,
+  ⟨10, b62L, s62⟩,
+  ⟨20, b63L, s63⟩,
+  ⟨4, b64L, s64⟩,
+  ⟨10, b65L, s65⟩,
+  ⟨10, b66L, s66⟩,
+  ⟨20, b67L, s67⟩,
+  ⟨4, b68L, s68⟩,
+  ⟨10, b69L, s69⟩,
+  ⟨4, b70L, s70⟩,
+  ⟨4, b71L, s71⟩,
+  ⟨10, b72L, s72⟩,
+  ⟨16, b73L, s73⟩,
+  ⟨16, b74L, s74⟩,
+  ⟨13, b75L, s75⟩,
+  ⟨13, b76L, s76⟩,
+  ⟨10, b77L, s77⟩,
+  ⟨10, b78L, s78⟩,
+  ⟨7, b79L, s79⟩,
+  ⟨7, b80L, s80⟩]
+
+def specNNs : List (ℚ × List Part) := [
+  (mkRat 855161369957 1099511627776, ps_nn0),
+  (mkRat 633056859 1099511627776, ps_nn1),
+  (mkRat 55245170153 1099511627776, ps_nn2),
+  (mkRat 63469155 274877906944, ps_nn3),
+  (mkRat 116652441 1099511627776, ps_nn4),
+  (mkRat 401980623 1099511627776, ps_nn5),
+  (mkRat 34173621 549755813888, ps_nn6),
+  (mkRat 16937735 274877906944, ps_nn7),
+  (mkRat 13053155 549755813888, ps_nn8),
+  (mkRat 12951065 549755813888, ps_nn9),
+  (mkRat 9995435 1099511627776, ps_nn10),
+  (mkRat 9961609 1099511627776, ps_nn11),
+  (mkRat 242002379 274877906944, ps_nn12),
+  (mkRat 1745801181 1099511627776, ps_nn13),
+  (mkRat 354834895 1099511627776, ps_nn14),
+  (mkRat 360421167 549755813888, ps_nn15),
+  (mkRat 125472521 1099511627776, ps_nn16),
+  (mkRat 238913593 549755813888, ps_nn17),
+  (mkRat 678069 17179869184, ps_nn18),
+  (mkRat 192070743 549755813888, ps_nn19),
+  (mkRat 18731557 274877906944, ps_nn20),
+  (mkRat 15845079 1099511627776, ps_nn21),
+  (mkRat 11339095 1099511627776, ps_nn22),
+  (mkRat 4462601 549755813888, ps_nn23),
+  (mkRat 17372562919 137438953472, ps_nn24),
+  (mkRat 8573702507 274877906944, ps_nn25),
+  (mkRat 84305509527 1099511627776, ps_nn26),
+  (mkRat 984462517 1099511627776, ps_nn27)]
+
+
+end Thomson.CapW1

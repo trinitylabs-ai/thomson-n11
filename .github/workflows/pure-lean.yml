@@ -1,0 +1,103 @@
+name: Rebuild supplemental Lean proofs
+on:
+  push:
+    branches: [codex/pure-lean-20261216]
+    paths:
+      - 'pair-cap/**'
+      - 'pure-lean/**'
+      - '.github/workflows/pure-lean.yml'
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  build:
+    name: Rebuild ${{ matrix.stage }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {stage: graphs, jobs: 2}
+          - {stage: radius, jobs: 2}
+          - {stage: pair, jobs: 3}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        working-directory: lean
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+      - uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/packages
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/build
+          key: thomson-n11-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/src/**/*.lean') }}
+      - name: Prepare base dependencies
+        working-directory: lean
+        run: |
+          if [ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then lake exe cache get; fi
+          if [ ! -f .lake/build/lib/lean/GlobalAssemblyTriangulated.olean ]; then lake build ThomsonN11; fi
+      - name: Install fast arithmetic for reproducing literal inputs
+        if: matrix.stage == 'pair'
+        run: python3 -m pip install --only-binary=:all: gmpy2
+      - name: Rebuild from checked sources without any supplemental cache
+        run: |
+          if [ "${{ matrix.stage }}" = pair ]; then
+            (cd pair-cap && sha256sum -c --quiet SHA256SUMS)
+          fi
+          python3 -Bu pure-lean/rebuild.py ${{ matrix.stage }} --work "$RUNNER_TEMP/verified" --jobs ${{ matrix.jobs }}
+          tar -C "$RUNNER_TEMP/verified" --zstd -cf "$RUNNER_TEMP/${{ matrix.stage }}.tar.zst" ${{ matrix.stage }}/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-${{ matrix.stage }}
+          path: ${{ runner.temp }}/${{ matrix.stage }}.tar.zst
+          compression-level: 0
+          retention-days: 2
+  joint:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        working-directory: lean
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+      - uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/packages
+          key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/build
+          key: thomson-n11-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/src/**/*.lean') }}
+      - name: Prepare base dependencies
+        working-directory: lean
+        run: |
+          if [ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then lake exe cache get; fi
+          if [ ! -f .lake/build/lib/lean/GlobalAssemblyTriangulated.olean ]; then lake build ThomsonN11; fi
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lean-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/inputs
+      - name: Check joint theorem and axiom reports
+        run: |
+          mkdir -p "$RUNNER_TEMP/verified"
+          for stage in graphs radius pair; do
+            tar -C "$RUNNER_TEMP/verified" --zstd -xf "$RUNNER_TEMP/inputs/$stage.tar.zst"
+          done
+          python3 -Bu pure-lean/rebuild.py join --work "$RUNNER_TEMP/verified"

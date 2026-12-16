@@ -1,0 +1,21 @@
+{
+ "base": "8e793e7d6a3475b97df80b35b3e365277f9e4783",
+ "check": 9316,
+ "check_time": "2026-12-15T15:46:52-08:00",
+ "exact_inputs": {
+  "chunks": 348,
+  "columns": 14252,
+  "fixed": 1000,
+  "modules": 4918,
+  "scratch": 15207
+ },
+ "manifest_sha256": "5aa3f3c7d89012a2349a3539580236af76604fa89b0537858618a63018966158",
+ "original_dependency_manifest_sha256": "dd369e69efcc248f428f062839d4cdb24349922ca6e0fba04babbf6bba8b21bc",
+ "original_input_pins_sha256": "a0567c9763489431f12666bd9aa73b11bdc481403db573072e34e1ecd030d836",
+ "original_log_sha256": "7f64aac356a7783b721af746012a862c223e7949d27eb937cfeee912ea053dd5",
+ "original_olean_sha256": "2f438c0923ba46e2f36ac7e2587ff9ef5ad4fd0fe95d103dcbb00a60fbc1a20e",
+ "original_receipt_sha256": "a295d33082f3c5c1081103170c4f5824bb3a6a2faa9edb3eb1d8cc2c32c28de5",
+ "original_source_sha256": "008d5e3780b4866d2b501c7dfad82e54a5c7f23ab47d32aed405af17ee177a97",
+ "review_method": "Independent read-only review of checks 9316, 9314, 8851, source graph and axiom reports; no full rebuild",
+ "review_time": "2026-12-15 15:47:54 PST"
+}
