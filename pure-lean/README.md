@@ -109,9 +109,18 @@ literals and the compressed streams. Only the inputs required by a job
 are unpacked. Lean 4.29.1 checks the proof terms. The last job imports the
 checked join and repeats the exported axiom checks even on a full hit.
 
-* On a runner timeout, use **Re-run failed jobs**. Each job uploads its
-  new checked objects after 25 modules or 240 seconds, whichever comes
-  first at a module boundary. A failed or incomplete invocation never
+The 0.731624375 recovery uses the 13 completed producer jobs of
+[run 50153957991](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50153957991).
+The recovery pin requires the identical plan, successful individual jobs,
+matching module keys and matching archive and object hashes. The interrupted
+end job supplies no cross-run objects. The end job reuses the successful
+0.69 pin and builds the remaining modules on Ubuntu 24.04. Remove
+`recovery_731.json` when advancing the predecessor after a successful join.
+
+* On a runner timeout, use **Re-run failed jobs**. The end job checkpoints
+  after 5 modules or 60 seconds. The other jobs checkpoint after 25 modules
+  or 240 seconds. Both stop at the first module boundary reaching either
+  limit. A failed or incomplete invocation never
   enters a checkpoint. Same-run deltas are retained for 7 days.
 * A completed lane also publishes an indexed export for 30 days. On the
   successful predecessor checkout run

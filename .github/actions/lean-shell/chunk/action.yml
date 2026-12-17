@@ -3,7 +3,7 @@ description: Check and persist a small Lean delta
 runs:
   using: composite
   steps:
-    - name: Check up to 25 modules or four minutes
+    - name: Check one bounded batch of Lean modules
       id: compile
       shell: bash
       run: python3 -Bu pure-lean/root_check.py batch

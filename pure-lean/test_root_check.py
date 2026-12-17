@@ -155,6 +155,13 @@ class Reuse(unittest.TestCase):
             with patch.object(root.subprocess,'run',one):
                 root.batch(d,{'entry':'other'},'base',['id'])
                 self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],['T25','T26'])
+                status['seq'] = 1
+                (d/'status.json').write_text(json.dumps(status))
+                root.batch(d,{'entry':'other'},'end',['id'])
+                self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],status['left'][5:])
+                status['seq'] = 2
+                status['left'] = ['T25','T26']
+                (d/'status.json').write_text(json.dumps(status))
                 with patch.object(root,'SECONDS',0):
                     root.batch(d,{'entry':'other'},'base',['id'])
                 self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],['T26'])

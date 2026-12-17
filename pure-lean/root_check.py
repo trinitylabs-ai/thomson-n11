@@ -169,12 +169,14 @@ def prepare(work, plan, lane, build):
     prior.update(resumed)
     seeded = set()
     if seed.PIN.exists() and set(names)-prior:
-        seeded = seed.restore_pinned(json.loads(seed.PIN.read_bytes()),set(names)-prior,
-                                     out,keys_root,cache.sha)
-        prior.update(seeded)
-    elif not seed.PIN.exists() and set(names)-prior:
         from root_downloads import recover_lane
-        seeded = recover_lane(lane, build, set(names)-prior, out, keys_root)
+        # A matching producer job supplies the entire lane or fails closed.
+        # The end job can use only the successful predecessor and same-run deltas.
+        missing = set(names)-prior
+        seeded = recover_lane(lane, build, missing, out, keys_root)
+        if not seeded:
+            seeded = seed.restore_pinned(json.loads(seed.PIN.read_bytes()), missing,
+                                         out, keys_root, cache.sha)
         prior.update(seeded)
     for n in prior:
         require(all(d not in m or d in prior for d in m[n]['imports']),('missing dependency',n))
@@ -233,7 +235,11 @@ def batch(work, plan, lane, build):
     env = dict(os.environ, LEAN_NUM_THREADS='1', LEAN_PATH=status['search'])
     start = time.monotonic()
     passed = []
-    for n in status['left'][:LIMIT]:
+    limit, seconds = (5, 60) if lane == 'end' else (LIMIT, SECONDS)
+    for n in status['left'][:limit]:
+        if lane == 'end':
+            pos = status['total'] - len(status['left']) + len(passed) + 1
+            print(f"Starting end {pos}/{status['total']} {n}", flush=True)
         target = work / 'out' / (n + '.olean')
         res = subprocess.run([status['lean'],'-j1','--tstack=131072','-o',target,n+'.lean'],
                              cwd=work/'src', env=env, text=True,
@@ -243,7 +249,11 @@ def batch(work, plan, lane, build):
             res.check_returncode()
         audit(n, res.stdout, plan['targets'] if n == plan['entry'] else [])
         passed.append(n)
-        if time.monotonic() - start >= SECONDS:
+        if lane == 'end' and sys.platform == 'linux':
+            import resource
+            peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+            print(f"Checked {n}, batch peak child RSS {peak // 1024} MiB", flush=True)
+        if time.monotonic() - start >= seconds:
             break
     if not passed:
         done()

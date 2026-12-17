@@ -11,9 +11,9 @@ import zipfile
 import root_seed as seed
 from root_seed import require
 
-RECOVERY = Path(__file__).with_name('recovery_069.json')
-OLD = ['50107202203', '3c42a0dc2be38d04f9127e0e8c7be9895ce70022',
-       'feb4466e6a8ed0e9241fabd9c65ad3040bde06d8bae855ad538217759e35d4f4']
+RECOVERY = Path(__file__).with_name('recovery_731.json')
+OLD = ['50153957991', '07c9e315d4d0f7cf3db129d7c89384f52af8640a',
+       '29284ff1f03bd9dc0960f1871a1417c182e73198713120f0e3767edc77a1a726']
 
 
 def available(run, commit):

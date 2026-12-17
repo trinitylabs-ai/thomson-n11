@@ -101,7 +101,8 @@ jobs:
   complete:
     name: Root shell end
     needs: shards
-    runs-on: ubuntu-latest
+    # Three runner shutdowns on 26.04 during the same final batch.
+    runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
       ROOT_LANE: end
