@@ -1,0 +1,25 @@
+name: Bounded sequence of checkpoint uploads
+description: Bounded sequence of checkpoint uploads
+runs:
+  using: composite
+  steps:
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/chunk

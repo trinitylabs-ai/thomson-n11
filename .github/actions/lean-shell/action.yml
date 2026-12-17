@@ -1,0 +1,120 @@
+name: Validate Root shell in resumable batches
+description: Validate Root shell in resumable batches
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Lean
+      shell: bash
+      working-directory: lean
+      run: |
+        curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        "$HOME/.elan/bin/lean" --version
+    - uses: actions/cache/restore@v4
+      with:
+        path: lean/.lake/packages
+        key: mathlib-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+    - uses: actions/cache/restore@v4
+      with:
+        path: lean/.lake/build
+        key: thomson-n11-build-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/src/**/*.lean') }}
+    - name: Prepare base dependencies
+      working-directory: lean
+      shell: bash
+      run: |
+        if [ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then lake exe cache get; fi
+        if [ ! -f .lake/build/lib/lean/GlobalAssemblyTriangulated.olean ]; then lake build ThomsonN11; fi
+    - uses: actions/download-artifact@v4
+      if: env.ROOT_LANE != 'end'
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ github.run_id }}
+        pattern: 'lean-pair'
+        merge-multiple: true
+        path: ${{ runner.temp }}/inputs
+    - uses: actions/download-artifact@v4
+      if: env.ROOT_LANE == 'end'
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ github.run_id }}
+        pattern: 'lean-*'
+        merge-multiple: true
+        path: ${{ runner.temp }}/inputs
+    - uses: actions/download-artifact@v4
+      if: env.ROOT_LANE == 'end'
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ github.run_id }}
+        pattern: 'combo'
+        merge-multiple: true
+        path: ${{ runner.temp }}/inputs
+    - uses: actions/download-artifact@v4
+      if: env.ROOT_LANE != 'end' && env.ROOT_LANE != 'base'
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ github.run_id }}
+        pattern: 'checked-shell-base-*'
+        merge-multiple: true
+        path: ${{ runner.temp }}/imports
+    - uses: actions/download-artifact@v4
+      if: env.ROOT_LANE == 'end'
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ github.run_id }}
+        pattern: 'checked-shell-*'
+        merge-multiple: true
+        path: ${{ runner.temp }}/imports
+    - uses: actions/download-artifact@v4
+      if: github.run_attempt != '1'
+      with:
+        github-token: ${{ github.token }}
+        run-id: ${{ github.run_id }}
+        pattern: 'root-${{ env.ROOT_LANE }}-*'
+        merge-multiple: true
+        path: ${{ runner.temp }}/parts
+    - name: Restore and validate dependency closure
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/verified" "$RUNNER_TEMP/parts"
+        for pack in "$RUNNER_TEMP"/inputs/*.tar.zst; do
+          tar -C "$RUNNER_TEMP/verified" --zstd -xf "$pack"
+        done
+        df -h "$RUNNER_TEMP"
+        python3 -Bu pure-lean/root_check.py prepare
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - if: env.ROOT_DONE != 'yes'
+      uses: ./.github/actions/lean-shell/group
+    - name: Require complete coverage of this lane
+      shell: bash
+      run: python3 -Bu pure-lean/root_check.py finish
+    - name: Publish indexed modules for dependent jobs and later commits
+      uses: actions/upload-artifact@v4
+      with:
+        name: checked-shell-${{ env.ROOT_LANE }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/root-check/checked-shell-${{ env.ROOT_LANE }}.tgz
+        compression-level: 0
+        if-no-files-found: error
+        retention-days: 30

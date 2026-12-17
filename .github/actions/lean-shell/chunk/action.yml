@@ -1,0 +1,17 @@
+name: Check and persist a small Lean delta
+description: Check and persist a small Lean delta
+runs:
+  using: composite
+  steps:
+    - name: Check up to 25 modules or four minutes
+      id: compile
+      shell: bash
+      run: python3 -Bu pure-lean/root_check.py batch
+    - uses: actions/upload-artifact@v4
+      if: steps.compile.outputs.label != ''
+      with:
+        name: ${{ steps.compile.outputs.label }}
+        path: ${{ runner.temp }}/root-check/${{ steps.compile.outputs.label }}.tgz
+        if-no-files-found: error
+        retention-days: 7
+        compression-level: 0

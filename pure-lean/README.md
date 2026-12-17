@@ -79,3 +79,42 @@ Job summaries report reused and rebuilt module counts.
 Only trusted branch jobs should populate caches. Caches may expire or be
 evicted. For an independent uncached check use the `rebuild.py all` command
 above. Run `python3 -B pure-lean/test_ci_cache.py` to check invalidation.
+
+## Root shell checkpoints
+
+This snapshot imports the 10,977-module closure of `SidePrefix69`. The new
+`ShellJoint` theorem `Thomson.Price13.checked_prefix69` covers the closed
+interval [1/10000, 69/100] under `RootCover.Band`'s competition hypotheses.
+`global_after_prefix69` still takes a proof of the band [69/100, 37/50],
+face support and the three remaining graph groups. These are explicit
+hypotheses. The prefix cannot discharge the entire shell by itself.
+
+The supplemental workflow first verifies the unchanged upstream groups.
+It then checks a common foundation, 12 disjoint groups and a final join.
+`shell/plan.json` identifies exact module sources, imports, lane assignments
+and integer inputs. The hint packs concatenate the binary literals listed
+in each pack's `ids` in that order. SHA-256 checks bind both the individual
+literals and the compressed streams. Only the inputs required by a job
+are unpacked. Lean 4.29.1 checks the proof terms. The last job imports the
+checked join and repeats the exported axiom checks even on a full hit.
+
+* On a runner timeout, use **Re-run failed jobs**. Each job uploads its
+  new checked objects after 25 modules or 240 seconds, whichever comes
+  first at a module boundary. A failed or incomplete invocation never
+  enters a checkpoint. Same-run deltas are retained for 7 days.
+* A completed lane also publishes an indexed export for 30 days. On the
+  successful predecessor checkout run
+  `python3 -B pure-lean/root_seed.py RUN_ID FULL_COMMIT_SHA` to pin its
+  exports before adding the next band. Commit `pure-lean/root_seed.json`
+  with the extension. Reuse is restricted to a successful push workflow
+  in this repository on the supplemental branch. The pin binds the exact
+  run, commit, plan and artifact digests. Module keys cover the Lean
+  base, build policy version, source, direct integer inputs and transitive
+  imports. Shard assignment and commit ID do not enter those keys.
+  An expired or invalid pin fails closed. For a cold root run omit the pin.
+  Bump the root format version on incompatible build or trust changes.
+
+The original `rebuild.py all` command checks only upstream groups. The
+additional root jobs use `root_check.py` and the same upstream manifests.
+Run `python3 -B pure-lean/test_root_check.py` to exercise checkpoint
+invalidation, origin checks and batch limits without a large build.

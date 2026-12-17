@@ -1,0 +1,16 @@
+import PrismDuo
+import PrismPrep49
+import EarlyJetPrice74Data
+import PrismLiteral
+namespace Thomson.Prism.Route.Fold.U
+open Thomson.EarlyJet.Price74
+noncomputable section
+set_option maxRecDepth 24000
+set_option maxHeartbeats 9200000
+set_option Elab.async false
+def du_49_1_2 : Nat := prismNat% 242004910002
+theorem duo_49_1_2 : Same (stage 1 2 (all 49) + stage 1 3 (all 49)) (du_49_1_2:Int) :=
+  pay_two plan49 (by decide +kernel)
+#print axioms duo_49_1_2
+end
+end Thomson.Prism.Route.Fold.U

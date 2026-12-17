@@ -1,0 +1,20 @@
+import ShellPhysicalKLI06Panel
+namespace Thomson.PackedShell.I06
+open Plane Profile
+set_option Elab.async false
+set_option maxRecDepth 30000
+set_option maxHeartbeats 65000000
+#time theorem boundedP : foldAnd (fitsCheck P) 21 = true := by decide +kernel
+#time theorem boundedM : foldAnd (fitsCheck M) 21 = true := by decide +kernel
+#time theorem boundedP0 : foldAnd (fitsCheck R0.P) 21 = true := by decide +kernel
+#time theorem boundedM0 : foldAnd (fitsCheck R0.M) 21 = true := by decide +kernel
+#time theorem boundedP1 : foldAnd (fitsCheck R1.P) 21 = true := by decide +kernel
+#time theorem boundedM1 : foldAnd (fitsCheck R1.M) 21 = true := by decide +kernel
+#time theorem boundedP2 : foldAnd (fitsCheck R2.P) 21 = true := by decide +kernel
+#time theorem boundedM2 : foldAnd (fitsCheck R2.M) 21 = true := by decide +kernel
+#time theorem boundedP3 : foldAnd (fitsCheck R3.P) 21 = true := by decide +kernel
+#time theorem boundedM3 : foldAnd (fitsCheck R3.M) 21 = true := by decide +kernel
+#time theorem boundedP4 : foldAnd (fitsCheck R4.P) 21 = true := by decide +kernel
+#time theorem boundedM4 : foldAnd (fitsCheck R4.M) 21 = true := by decide +kernel
+#print axioms boundedM
+end Thomson.PackedShell.I06

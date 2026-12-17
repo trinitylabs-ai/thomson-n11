@@ -1,0 +1,54 @@
+import ShellPhysicalKLJ52
+namespace Thomson.PackedShell.J52
+open Convolution Stencil
+set_option Elab.async false
+set_option maxRecDepth 12000
+set_option maxHeartbeats 16000000
+#time theorem good_q : valid q = true := by decide +kernel
+#time theorem good_sq : valid dq = true := by decide +kernel
+#time theorem good_neg : valid neg = true := by decide +kernel
+#time theorem sq_low : squareLo q dq = true := by decide +kernel
+#time theorem sq_high : squareHi q dq = true := by decide +kernel
+#time theorem price_low : lowPrice dq neg P = true := by decide +kernel
+#time theorem price_high : highPrice dq neg M = true := by decide +kernel
+#time theorem exact_angles : verified (Thomson.Frame33.KL.pick 52) params := by decide +kernel
+#time theorem exact_source : replay 6 params q (Horizon.lowerTree 14092862 false Broad52.source) := by decide +kernel
+#time theorem exact_jet : replay 8 params neg (Horizon.lowerTree 14092862 true jet) := by decide +kernel
+#time theorem reg0 : valid R0.reg = true := by decide +kernel
+#time theorem rows0 : replay 6 params R0.reg R0.source := by decide +kernel
+#time theorem lo0 : Reserve.lo R0.reg P R0.P = true := by decide +kernel
+#time theorem hi0 : Reserve.hi R0.reg M R0.M = true := by decide +kernel
+#time theorem reg1 : valid R1.reg = true := by decide +kernel
+#time theorem rows1 : replay 8 params R1.reg R1.source := by decide +kernel
+#time theorem pos1 : Weight.positive R1.source = true := by decide +kernel
+#time theorem lo1 : Weight.lo R1.reg Weight.Disk3.reg R0.P R1.P = true := by decide +kernel
+#time theorem hi1 : Weight.hi R1.reg Weight.Disk3.reg R0.M R1.M = true := by decide +kernel
+#time theorem reg2 : valid R2.reg = true := by decide +kernel
+#time theorem rows2 : replay 6 params R2.reg R2.source := by decide +kernel
+#time theorem lo2 : Reserve.lo R2.reg P R2.P = true := by decide +kernel
+#time theorem hi2 : Reserve.hi R2.reg M R2.M = true := by decide +kernel
+#time theorem reg3 : valid R3.reg = true := by decide +kernel
+#time theorem rows3 : replay 6 params R3.reg R3.source := by decide +kernel
+#time theorem lo3 : Reserve.lo R3.reg P R3.P = true := by decide +kernel
+#time theorem hi3 : Reserve.hi R3.reg M R3.M = true := by decide +kernel
+#time theorem reg4 : valid R4.reg = true := by decide +kernel
+#time theorem rows4 : replay 8 params R4.reg R4.source := by decide +kernel
+#time theorem pos4 : Weight.positive R4.source = true := by decide +kernel
+#time theorem lo4 : Weight.lo R4.reg Weight.Disk3.reg R3.P R4.P = true := by decide +kernel
+#time theorem hi4 : Weight.hi R4.reg Weight.Disk3.reg R3.M R4.M = true := by decide +kernel
+#time theorem reg5 : valid R5.reg = true := by decide +kernel
+#time theorem rows5 : replay 6 params R5.reg R5.source := by decide +kernel
+#time theorem lo5 : Reserve.lo R5.reg P R5.P = true := by decide +kernel
+#time theorem hi5 : Reserve.hi R5.reg M R5.M = true := by decide +kernel
+#time theorem reg6 : valid R6.reg = true := by decide +kernel
+#time theorem rows6 : replay 6 params R6.reg R6.source := by decide +kernel
+#time theorem lo6 : Reserve.lo R6.reg P R6.P = true := by decide +kernel
+#time theorem hi6 : Reserve.hi R6.reg M R6.M = true := by decide +kernel
+#time theorem reg7 : valid R7.reg = true := by decide +kernel
+#time theorem rows7 : replay 6 params R7.reg R7.source := by decide +kernel
+#time theorem lo7 : Reserve.lo R7.reg P R7.P = true := by decide +kernel
+#time theorem hi7 : Reserve.hi R7.reg M R7.M = true := by decide +kernel
+#time theorem diskReplay : replay 8 params Weight.Disk3.reg Weight.Disk3.source := by decide +kernel
+#print axioms price_high
+#print axioms exact_source
+end Thomson.PackedShell.J52

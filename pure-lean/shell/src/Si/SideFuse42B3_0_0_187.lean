@@ -1,0 +1,14 @@
+import PrismRunAppend
+import SideFuse42B3_0_0_93
+import SideFuse42B3_0_93_187
+namespace Thomson.Prism.Route.B3.Side42
+noncomputable section
+set_option maxRecDepth 9400
+set_option maxHeartbeats 6000000
+def cols_0_0_187 := cols_0_0_93 ++ cols_0_93_187
+def mass_0_0_187 := summed mass_0_0_93 mass_0_93_187
+theorem proved_0_0_187 : Run g0 (trace g0 (zeros base)) base cols_0_0_187 mass_0_0_187 :=
+  Run.append proved_0_0_93 proved_0_93_187
+#print axioms proved_0_0_187
+end
+end Thomson.Prism.Route.B3.Side42

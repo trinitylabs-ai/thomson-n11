@@ -2,12 +2,6 @@ name: Rebuild supplemental Lean proofs
 on:
   push:
     branches: [codex/pure-lean-20261216]
-    paths:
-      - 'pair-cap/**'
-      - 'pure-lean/**'
-      - 'lean/**'
-      - '.github/actions/lean-stage/**'
-      - '.github/workflows/pure-lean.yml'
 permissions:
   contents: read
   actions: read
@@ -43,7 +37,7 @@ jobs:
           name: lean-${{ matrix.stage }}
           path: ${{ runner.temp }}/${{ matrix.stage }}.tar.zst
           compression-level: 0
-          retention-days: 2
+          retention-days: 7
   joint:
     needs: build
     runs-on: ubuntu-latest
@@ -67,3 +61,52 @@ jobs:
         with:
           stage: join
           jobs: 1
+
+      - name: Pack the checked integration modules
+        run: tar -C "$RUNNER_TEMP/verified" --zstd -cf "$RUNNER_TEMP/join.tar.zst" join/out join/index.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combo
+          path: ${{ runner.temp }}/join.tar.zst
+          compression-level: 0
+          retention-days: 7
+  foundation:
+    name: Root shell base
+    needs: joint
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      ROOT_LANE: base
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean-shell
+  shards:
+    name: Root shell ${{ matrix.lane }}
+    needs: foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [lane00, lane01, lane02, lane03, lane04, lane05, lane06, lane07, lane08, lane09, lane10, lane11]
+    env:
+      ROOT_LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean-shell
+  complete:
+    name: Root shell end
+    needs: shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      ROOT_LANE: end
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean-shell

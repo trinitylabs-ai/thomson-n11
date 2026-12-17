@@ -1,0 +1,13 @@
+import PrismRunAppend
+import SideMult60P0_2_52_78
+import SideMult60P0_2_78_104
+namespace Thomson.Prism.Route.Spin42.After60
+noncomputable section
+set_option maxRecDepth 11000
+set_option maxHeartbeats 8900000
+def list0_2_52_104 := list0_2_52_78 ++ list0_2_78_104
+def pay0_2_52_104 := summed pay0_2_52_78 pay0_2_78_104
+theorem stamp0_2_52_104 : Run route0 (trace route0 (zeros core)) core list0_2_52_104 pay0_2_52_104 := Run.append stamp0_2_52_78 stamp0_2_78_104
+#print axioms stamp0_2_52_104
+end
+end Thomson.Prism.Route.Spin42.After60
