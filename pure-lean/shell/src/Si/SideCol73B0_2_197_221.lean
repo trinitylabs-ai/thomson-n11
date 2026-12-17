@@ -1,0 +1,15 @@
+import PrismLayout0
+import PrismNarrow
+namespace Thomson.Prism.Route.B0.Side73
+noncomputable section
+set_option maxRecDepth 9400
+set_option maxHeartbeats 6000000
+def cols_2_197_221 : List Nat := [prismNat% 73000000000197,prismNat% 73000000000198,prismNat% 73000000000199,prismNat% 73000000000200,prismNat% 73000000000201,prismNat% 73000000000202,prismNat% 73000000000203,prismNat% 73000000000204,prismNat% 73000000000205,prismNat% 73000000000206,prismNat% 73000000000207,prismNat% 73000000000208,prismNat% 73000000000209,prismNat% 73000000000210,prismNat% 73000000000211,prismNat% 73000000000212,prismNat% 73000000000213,prismNat% 73000000000214,prismNat% 73000000000215,prismNat% 73000000000216,prismNat% 73000000000217,prismNat% 73000000000218,prismNat% 73000000000219,prismNat% 73000000000220]
+def mass_2_197_221 : Int := Stream.word (prismNat% 73001002197221)
+theorem proved_2_197_221 : Run g2 (trace g2 (zeros base)) base cols_2_197_221 mass_2_197_221 := by
+  constructor
+  · decide +kernel
+  · decide +kernel
+#print axioms proved_2_197_221
+end
+end Thomson.Prism.Route.B0.Side73

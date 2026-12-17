@@ -1,0 +1,15 @@
+import SideSpinMap42
+import PrismNarrow
+namespace Thomson.Prism.Route.Spin42.After73B
+noncomputable section
+set_option maxRecDepth 11000
+set_option maxHeartbeats 8900000
+def list2_0_156_182 : List Nat := [prismNat% 73000000120156,prismNat% 73000000120157,prismNat% 73000000120158,prismNat% 73000000120159,prismNat% 73000000120160,prismNat% 73000000120161,prismNat% 73000000120162,prismNat% 73000000120163,prismNat% 73000000120164,prismNat% 73000000120165,prismNat% 73000000120166,prismNat% 73000000120167,prismNat% 73000000120168,prismNat% 73000000120169,prismNat% 73000000120170,prismNat% 73000000120171,prismNat% 73000000120172,prismNat% 73000000120173,prismNat% 73000000120174,prismNat% 73000000120175,prismNat% 73000000120176,prismNat% 73000000120177,prismNat% 73000000120178,prismNat% 73000000120179,prismNat% 73000000120180,prismNat% 73000000120181]
+def pay2_0_156_182 : Int := Stream.word (prismNat% 73003002156182)
+theorem stamp2_0_156_182 : Run route2 (trace route2 (zeros core)) core list2_0_156_182 pay2_0_156_182 := by
+  constructor
+  · decide +kernel
+  · decide +kernel
+#print axioms stamp2_0_156_182
+end
+end Thomson.Prism.Route.Spin42.After73B

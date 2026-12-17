@@ -1,0 +1,12 @@
+import SideSharpBill_0_0_1
+import SideSharpBill_0_1_2
+namespace Thomson.Prism.Route.Cash73
+noncomputable section
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 18000
+set_option Elab.async false
+def amount_0_0_2 : Int := summed amount_0_0_1 amount_0_1_2
+theorem paid_0_0_2 : value 0 [g0,g1] amount_0_0_2 := merge paid_0_0_1 paid_0_1_2
+#print axioms paid_0_0_2
+end
+end Thomson.Prism.Route.Cash73

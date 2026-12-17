@@ -82,12 +82,23 @@ above. Run `python3 -B pure-lean/test_ci_cache.py` to check invalidation.
 
 ## Root shell checkpoints
 
-This snapshot imports the 10,977-module closure of `SidePrefix69`. The new
-`ShellJoint` theorem `Thomson.Price13.checked_prefix69` covers the closed
-interval [1/10000, 69/100] under `RootCover.Band`'s competition hypotheses.
-`global_after_prefix69` still takes a proof of the band [69/100, 37/50],
-face support and the three remaining graph groups. These are explicit
-hypotheses. The prefix cannot discharge the entire shell by itself.
+This snapshot checks 7,360 modules and the `ShellJoint` adapter. The Lean
+theorem `Thomson.Price13.checked_prefix731624375` covers the closed band
+[1/10000, 1170599/1600000] under the competition hypotheses. The upper
+endpoint is exactly 0.731624375. The proof shares the physical price
+bounds across bands and retains the previous 0.69 theorem interface.
+
+`Thomson.DelaunayHandoff.RootCover.inner731624375` joins the band to the
+physical core interface. It bounds the energy of competitive configurations
+outside the core and within this radius. The conditional global implication
+`Thomson.Price13.global_after_prefix731624375` still requires the closed
+band [1170599/1600000, 37/50], the 46 face support inequalities and the
+remaining graph groups of 4, 11 and 4.
+
+The [successful 0.69 run](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50140508332)
+provides the pinned predecessor. Its module keys match 5,430 modules in
+this closure. The other 1,931 include the updated adapter. The CI logs
+report actual reuse and repeat the axiom checks after the final import.
 
 The supplemental workflow first verifies the unchanged upstream groups.
 It then checks a common foundation, 12 disjoint groups and a final join.
@@ -117,16 +128,6 @@ checked join and repeats the exported axiom checks even on a full hit.
 The Root jobs page through the complete run artifact list. A large run
 can have more than 400 artifacts. Each download has to match the run,
 commit, expected filename and SHA-256 before the normal module checks.
-
-For the 0.69 CI repair only, `recovery_069.json` pins the 13 successful
-producer jobs of [run 50107202203](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50107202203).
-The final job in that run could not find the early inputs and did not
-compile any modules. Its outputs are never accepted. This bootstrap
-requires the exact same plan hash, producer job ID, success, commit,
-artifact ID and digest as well as the ordinary module keys and hashes.
-It cannot supply the end job. Remove this temporary file for a cold run
-or when adding the next band. A normal `root_seed.json` always takes
-precedence and still requires a successful workflow.
 
 The original `rebuild.py all` command checks only upstream groups. The
 additional root jobs use `root_check.py` and the same upstream manifests.
