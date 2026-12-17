@@ -24,62 +24,16 @@ runs:
       run: |
         if [ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]; then lake exe cache get; fi
         if [ ! -f .lake/build/lib/lean/GlobalAssemblyTriangulated.olean ]; then lake build ThomsonN11; fi
-    - uses: actions/download-artifact@v4
-      if: env.ROOT_LANE != 'end'
-      with:
-        github-token: ${{ github.token }}
-        run-id: ${{ github.run_id }}
-        pattern: 'lean-pair'
-        merge-multiple: true
-        path: ${{ runner.temp }}/inputs
-    - uses: actions/download-artifact@v4
-      if: env.ROOT_LANE == 'end'
-      with:
-        github-token: ${{ github.token }}
-        run-id: ${{ github.run_id }}
-        pattern: 'lean-*'
-        merge-multiple: true
-        path: ${{ runner.temp }}/inputs
-    - uses: actions/download-artifact@v4
-      if: env.ROOT_LANE == 'end'
-      with:
-        github-token: ${{ github.token }}
-        run-id: ${{ github.run_id }}
-        pattern: 'combo'
-        merge-multiple: true
-        path: ${{ runner.temp }}/inputs
-    - uses: actions/download-artifact@v4
-      if: env.ROOT_LANE != 'end' && env.ROOT_LANE != 'base'
-      with:
-        github-token: ${{ github.token }}
-        run-id: ${{ github.run_id }}
-        pattern: 'checked-shell-base-*'
-        merge-multiple: true
-        path: ${{ runner.temp }}/imports
-    - uses: actions/download-artifact@v4
-      if: env.ROOT_LANE == 'end'
-      with:
-        github-token: ${{ github.token }}
-        run-id: ${{ github.run_id }}
-        pattern: 'checked-shell-*'
-        merge-multiple: true
-        path: ${{ runner.temp }}/imports
-    - uses: actions/download-artifact@v4
-      if: github.run_attempt != '1'
-      with:
-        github-token: ${{ github.token }}
-        run-id: ${{ github.run_id }}
-        pattern: 'root-${{ env.ROOT_LANE }}-*'
-        merge-multiple: true
-        path: ${{ runner.temp }}/parts
     - name: Restore and validate dependency closure
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
+        python3 -Bu pure-lean/root_downloads.py
         mkdir -p "$RUNNER_TEMP/verified" "$RUNNER_TEMP/parts"
         for pack in "$RUNNER_TEMP"/inputs/*.tar.zst; do
           tar -C "$RUNNER_TEMP/verified" --zstd -xf "$pack"
+          unlink "$pack"
         done
         df -h "$RUNNER_TEMP"
         python3 -Bu pure-lean/root_check.py prepare

@@ -172,6 +172,10 @@ def prepare(work, plan, lane, build):
         seeded = seed.restore_pinned(json.loads(seed.PIN.read_bytes()),set(names)-prior,
                                      out,keys_root,cache.sha)
         prior.update(seeded)
+    elif not seed.PIN.exists() and set(names)-prior:
+        from root_downloads import recover_lane
+        seeded = recover_lane(lane, build, set(names)-prior, out, keys_root)
+        prior.update(seeded)
     for n in prior:
         require(all(d not in m or d in prior for d in m[n]['imports']),('missing dependency',n))
     deps = {n: [d for d in m[n]['imports'] if d in m] for n in names}

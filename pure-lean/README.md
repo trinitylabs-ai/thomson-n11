@@ -114,6 +114,20 @@ checked join and repeats the exported axiom checks even on a full hit.
   An expired or invalid pin fails closed. For a cold root run omit the pin.
   Bump the root format version on incompatible build or trust changes.
 
+The Root jobs page through the complete run artifact list. A large run
+can have more than 400 artifacts. Each download has to match the run,
+commit, expected filename and SHA-256 before the normal module checks.
+
+For the 0.69 CI repair only, `recovery_069.json` pins the 13 successful
+producer jobs of [run 50107202203](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50107202203).
+The final job in that run could not find the early inputs and did not
+compile any modules. Its outputs are never accepted. This bootstrap
+requires the exact same plan hash, producer job ID, success, commit,
+artifact ID and digest as well as the ordinary module keys and hashes.
+It cannot supply the end job. Remove this temporary file for a cold run
+or when adding the next band. A normal `root_seed.json` always takes
+precedence and still requires a successful workflow.
+
 The original `rebuild.py all` command checks only upstream groups. The
 additional root jobs use `root_check.py` and the same upstream manifests.
 Run `python3 -B pure-lean/test_root_check.py` to exercise checkpoint

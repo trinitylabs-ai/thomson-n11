@@ -88,6 +88,59 @@ class Reuse(unittest.TestCase):
         with self.assertRaises(ValueError):
             root.audit('unsafe',"'bad' depends on axioms: [sorryAx]", ['bad'])
 
+    def test_artifacts_beyond_page_four(self):
+        import root_downloads as dl
+        old = ['lean-pair', 'lean-graphs', 'lean-radius', 'combo',
+               'checked-shell-base-1', 'checked-shell-lane01-1']
+        names = ['root-lane01-1-%04d' % i for i in range(460)] + old
+        rows = [dict(name=n, id=i, expired=False, workflow_run=dict(id=22,
+                head_sha='sha', head_repository_id=1, repository_id=1)) for i,n in enumerate(names)]
+        def page(path):
+            offset = (int(path.split('=')[-1])-1)*100
+            return {'artifacts':rows[offset:offset+100]}
+        lanes = {'base','lane01','end'}
+        with patch.object(seed, 'api', page):
+            all_rows = dl.available('22', 'sha')
+            self.assertEqual(len(all_rows), 466)
+            with self.assertRaises(ValueError):
+                dl.select(all_rows[:400], 'end', lanes, 1)
+            final = dl.select(all_rows, 'end', lanes, 1)
+            self.assertEqual(len(final), 6)
+            self.assertEqual(final['inputs/join.tar.zst']['name'], 'combo')
+            self.assertEqual(len(dl.select(all_rows,'lane01',lanes,2)),462)
+            rows[-1]['workflow_run']['head_sha']='other'
+            with self.assertRaisesRegex(ValueError,'origin'):
+                dl.available('22','sha')
+
+    def test_select_latest_and_reject_duplicate(self):
+        import root_downloads as dl
+        rows=[dict(name=n) for n in ('lean-pair','checked-shell-base-2',
+              'checked-shell-base-1','root-lane09-1-0001','root-lane09-2-0002')]
+        args = ['lane09',{'lane09','base','end'},2]
+        selected=dl.select(rows,*args)
+        self.assertEqual(selected['imports/checked-shell-base.tgz'], rows[1])
+        self.assertEqual(len(selected),3)
+        with self.assertRaisesRegex(ValueError,'duplicate'):
+            dl.select(rows+[rows[0]],*args)
+
+    def test_no_failed_or_unrelated_job_recovery(self):
+        import root_downloads as dl
+        old=dl.OLD
+        self.assertEqual(dl.recover_lane('end',old,{'X'},None,{}),set())
+        self.assertEqual(dl.recover_lane('base',['1','sha','other'],{'X'},None,{}),set())
+        run=dict(id=int(old[0]),head_sha=old[1],head_branch=seed.BRANCH,path=seed.FLOW,
+                 event='push',repository=dict(full_name=seed.REPO,id=1),head_repository=dict(id=1))
+        job=dict(id=91,name='Root shell base',run_id=run['id'],head_sha=old[1],
+                 run_attempt=1,status='completed',conclusion='failure')
+        with tempfile.TemporaryDirectory() as tmp:
+            pin=Path(tmp)/'partial.json'
+            pin.write_text(json.dumps({'build':old,'jobs':{'base':{'job':91}}}))
+            with patch.object(dl,'RECOVERY',pin), patch.dict(dl.os.environ,GITHUB_REPOSITORY=seed.REPO):
+                for j in [job,dict(job,conclusion='success',name='Root shell lane01')]:
+                    with patch.object(seed,'api',side_effect=[run,j]):
+                        with self.assertRaisesRegex(ValueError,'producer job'):
+                            dl.recover_lane('base',old,{'X'},None,{})
+
     def test_limit(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(root.os.environ,{'GITHUB_RUN_ATTEMPT':'1'}):
             d=Path(tmp)
