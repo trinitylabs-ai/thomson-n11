@@ -176,6 +176,15 @@ class Reuse(unittest.TestCase):
                 (d/'status.json').write_text(json.dumps(status))
                 root.batch(d,{'entry':'other'},'end',['id'])
                 self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],status['left'][5:])
+                # S2 saves at most eight modules, and isolates heavy proofs.
+                s2 = {'entry':'other', 'modules': {x:{'s2': True} for x in status['left']}}
+                for seq, (heavy,count) in enumerate([(None,8),('T2',2),('T0',1)], start=3):
+                    status['seq'] = seq
+                    if heavy:
+                        s2['modules'][heavy]['solo'] = True
+                    (d/'status.json').write_text(json.dumps(status))
+                    root.batch(d,s2,'base',['id'])
+                    self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],status['left'][count:])
                 status['seq'] = 2
                 status['left'] = ['T25','T26']
                 (d/'status.json').write_text(json.dumps(status))

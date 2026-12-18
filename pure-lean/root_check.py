@@ -188,7 +188,8 @@ def prepare(work, plan, lane, build):
         require(set(deps[n]) <= prior | deps.keys(), ('bad partition', n))
     needed = set()
     for n in names:
-        source = HERE/'graphs30' if m[n].get('graph') else SHELL/'src'/n[:2]
+        source = (HERE/'s2' if m[n].get('s2') else
+                  HERE/'graphs30' if m[n].get('graph') else SHELL/'src'/n[:2])
         data = checked(source/(n+'.lean'), m[n]['sha'])
         require(r.imports(data.decode()) == m[n]['imports'], ('import list', n))
         require(sorted(set(map(int,re.findall(rb'prismNat%\s*([0-9]+)',data)))) ==
@@ -238,11 +239,12 @@ def batch(work, plan, lane, build):
     passed = []
     limit, seconds = (5, 60) if lane == 'end' else (LIMIT, SECONDS)
     for n in status['left'][:limit]:
-        graph = plan.get('modules', {}).get(n, {}).get('graph', False)
-        # Never risk a finished module on the next expensive graph check.
-        if graph and passed:
+        meta = plan.get('modules', {}).get(n, {})
+        solo = meta.get('graph') or meta.get('solo')
+        # Start a new checkpoint before a long proof or a change of batch policy.
+        if passed and (solo or meta.get('s2') != plan.get('modules', {}).get(passed[0], {}).get('s2')):
             break
-        if graph or lane == 'end':
+        if solo or lane == 'end':
             pos = status['total'] - len(status['left']) + len(passed) + 1
             print(f"Starting {lane} {pos}/{status['total']} {n}", flush=True)
         target = work / 'out' / (n + '.olean')
@@ -258,7 +260,10 @@ def batch(work, plan, lane, build):
             import resource
             peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
             print(f"Checked {n}, batch peak child RSS {peak // 1024} MiB", flush=True)
-        if graph or time.monotonic() - start >= seconds:
+        # Time limits are checked between complete Lean modules.
+        if meta.get('s2'):
+            seconds = min(seconds, 60)
+        if solo or (meta.get('s2') and len(passed) >= 8) or time.monotonic() - start >= seconds:
             break
     if not passed:
         done()

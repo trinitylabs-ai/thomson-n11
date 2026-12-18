@@ -3,9 +3,32 @@
 This branch collects the completed pair cap, covering radius and Delaunay
 graph work on top of revision `8e793e7d6a3475b97df80b35b3e365277f9e4783`.
 The supplemental build includes Root shell through 0.731624375 and the
-30-graph proof. The base project and its release build targets are unchanged.
+second moment and 31 registered graphs. The base project and its release
+build targets are unchanged.
 
-## Combined result
+## Integrated theorem at radius 1170599/1600000
+
+[Global731Pure](s2/Global731Pure.lean) supplies the previously conditional
+covering rows using [Ceilings](src/CapCeil/Ceilings.lean). It imports the
+[S₂ bound](s2/Global731S2.lean), which proves `harmonic2 p ≤ 0.1199` for
+collision-free unit configurations below the energy and pair ceilings.
+[G172](s2/Join172.lean) brings the graph count to 31. The new theorem
+`Thomson.R731.global731Pure` needs no root band above 0.731624375.
+
+The following [graph assumptions](s2/Global731.lean) remain.
+
+* `Plain nine` covers 257, 426, 486, 682, 727, 853, 854, 963 and 1169.
+* `Plain plainLarge` covers 725 and 1155.
+* `RowGraphs` covers 724 and 726 with the derived site cuts.
+
+The [prior run](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50212485181)
+supplies 7,398 reusable shell and graph modules. The plan adds 893 sources
+under `s2/` and preserves all 16 earlier axiom checks within the 24 final
+checks. The new stage checkpoints at eight modules or after 60 seconds,
+whichever comes first at a module boundary. Heavy proofs and the final
+assembly have individual checkpoints. A single proof can take longer.
+
+## Earlier 30-graph interface
 
 [Graph30Joint](graphs30/Graph30Joint.lean) imports the shell and [Pack30](graphs30/Pack30.lean).
 `Thomson.Graph18.Joined.global_after30` requires the closed
