@@ -50,7 +50,10 @@ def module_keys(plan, base, upstream):
         hints = [[i,plan['hints'][str(i)]] for i in v['literals']]
         edges = [[d, keys[d] if d in m else upstream.get(d,common)] for d in v['imports']]
         checks = targets_for(plan, n)
-        keys[n] = digest([common,n,v['sha'],edges,hints,checks])
+        fields = [common,n,v['sha'],edges,hints,checks]
+        if 'invoice' in v:
+            fields.append(v['invoice'])
+        keys[n] = digest(fields)
     return keys
 
 

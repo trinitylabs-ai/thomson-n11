@@ -28,6 +28,13 @@ checks. The new stage checkpoints at eight modules or after 60 seconds,
 whichever comes first at a module boundary. Heavy proofs and the final
 assembly have individual checkpoints. A single proof can take longer.
 
+Four-site proofs use 3,631 columns and 235 fixed literals stored in
+`shell/hints-0044.xz` through `shell/hints-0047.xz`. The existing
+[Pair cap code](../pair-cap/replay.py) reconstructs 261 sums for 87 invoices.
+Every literal, including each reconstructed sum, has its own SHA-256 in
+the plan. The Lean elaborators read natural numbers. The kernel checks
+the identities that use them.
+
 ## Earlier 30-graph interface
 
 [Graph30Joint](graphs30/Graph30Joint.lean) imports the shell and [Pack30](graphs30/Pack30.lean).
@@ -123,9 +130,9 @@ Only trusted branch jobs should populate caches. Caches may expire or be
 evicted. For an independent uncached check use the `rebuild.py all` command
 above. Run `python3 -B pure-lean/test_ci_cache.py` to check invalidation.
 
-## Root shell checkpoints
+## Earlier Root shell and current checkpoint policy
 
-This snapshot checks 7,360 modules and the `ShellJoint` adapter. The Lean
+The original shell build checked 7,360 modules and the `ShellJoint` adapter. The Lean
 theorem `Thomson.Price13.checked_prefix731624375` covers the closed band
 [1/10000, 1170599/1600000] under the competition hypotheses. The upper
 endpoint is exactly 0.731624375. The proof shares the physical price
@@ -139,7 +146,7 @@ band [1170599/1600000, 37/50], the 46 face support inequalities and the
 remaining graph groups of 4, 11 and 4.
 
 The [successful 0.731624375 run](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50192352151)
-provides the pinned predecessor. Its module keys match all 7,361 Root
+supplied the predecessor for the 30-graph build. Its keys match all 7,361 Root
 modules including ShellJoint. The CI logs
 report actual reuse and repeat the axiom checks after the final import.
 
@@ -152,10 +159,11 @@ literals and the compressed streams. Only the inputs required by a job
 are unpacked. Lean 4.29.1 checks the proof terms. The last job imports the
 checked join and repeats the exported axiom checks even on a full hit.
 
-* On a runner timeout, use **Re-run failed jobs**. For non-graph modules the end job checkpoints
+* On a runner timeout, use **Re-run failed jobs**. For the earlier shell modules the end job checkpoints
   after 5 modules or 60 seconds. The other jobs checkpoint after 25 modules
   or 240 seconds. Both stop at the first module boundary reaching either
-  limit. A failed or incomplete invocation never
+  limit. S₂ uses the shorter limits described at the top of this file.
+  A failed or incomplete invocation never
   enters a checkpoint. Same-run deltas are retained for 7 days.
 * A completed lane also publishes an indexed export for 30 days. On the
   successful predecessor checkout run

@@ -11,9 +11,10 @@ import zipfile
 import root_seed as seed
 from root_seed import require
 
-RECOVERY = Path(__file__).with_name('recovery_731.json')
-OLD = ['50153957991', '07c9e315d4d0f7cf3db129d7c89384f52af8640a',
-       '29284ff1f03bd9dc0960f1871a1417c182e73198713120f0e3767edc77a1a726']
+RECOVERY = Path(__file__).with_name('recovery_s2.json')
+OLD = ['50245952405', '90fa1b3b4b6742ce29e45ad1884c50eb9aff3d7a', 'd88f3662b598876ceb093b80f692c9ebb5bfc66f0fa8acae4f6d0d463b655e3b']
+# Only this exact plan may use per-job receipts from the partial build.
+CONSUMER = 'ed9b33d697b84c9b7f17a2da089fca21fe319330be11cebb6390b93414eadba4'
 
 
 def available(run, commit):
@@ -85,12 +86,14 @@ def download(a, target):
 
 
 def recover_lane(lane, build, names, out, keys):
-    """One-shot bootstrap of 13 successful producer jobs. Never import the failed join."""
-    if lane == 'end' or not RECOVERY.is_file() or build[2] != OLD[2]:
+    """Import unchanged producer jobs only for the S2 numeral repair."""
+    if lane == 'end' or not RECOVERY.is_file() or build[2] != CONSUMER:
         return set()
     require(os.environ['GITHUB_REPOSITORY'] == seed.REPO, 'wrong repository')
     pin = json.loads(RECOVERY.read_bytes())
-    require(pin['build'] == OLD and lane in pin['jobs'], 'unexpected recovery plan')
+    require(pin['build'] == OLD, 'unexpected recovery plan')
+    if lane not in pin['jobs']:
+        return set()
     rec = pin['jobs'][lane]
     run = seed.api('runs/' + OLD[0])
     require(run['id'] == int(OLD[0]) and run['head_sha'] == OLD[1] and

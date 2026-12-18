@@ -25,6 +25,24 @@ def keys(plan):
 
 
 class Reuse(unittest.TestCase):
+    def test_invoice_inputs(self):
+        self.assertEqual(root.numeral_ids(
+            b'laneScratch% 12 laneBytes% 71 prismNat% 2 laneBytes% 71'), [2,12,71])
+        p = demo()
+        p['modules']['B']['invoice'] = {'sums':['a','b','c']}
+        old = keys(p)
+        p['modules']['B']['invoice']['sums'][0] = 'changed'
+        self.assertEqual({k for k in old if keys(p)[k]!=old[k]}, {'B','Result'})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path/'3.bin').write_bytes(b'column')
+            def fake(spec, read):
+                self.assertEqual(read('3.bin'), b'column')
+                yield '4.bin', b'sum'
+            with patch('rebuild.pair.totals', fake):
+                root.materialize_invoice({}, path)
+            self.assertEqual((path/'4.bin').read_bytes(), b'sum')
+
     def test_incremental_keys(self):
         initial=demo()
         old=keys(initial)
@@ -139,6 +157,7 @@ class Reuse(unittest.TestCase):
     def test_no_failed_or_unrelated_job_recovery(self):
         import root_downloads as dl
         old=dl.OLD
+        current=['1','sha',dl.CONSUMER]
         self.assertEqual(dl.recover_lane('end',old,{'X'},None,{}),set())
         self.assertEqual(dl.recover_lane('base',['1','sha','other'],{'X'},None,{}),set())
         run=dict(id=int(old[0]),head_sha=old[1],head_branch=seed.BRANCH,path=seed.FLOW,
@@ -149,10 +168,13 @@ class Reuse(unittest.TestCase):
             pin=Path(tmp)/'partial.json'
             pin.write_text(json.dumps({'build':old,'jobs':{'base':{'job':91}}}))
             with patch.object(dl,'RECOVERY',pin), patch.dict(dl.os.environ,GITHUB_REPOSITORY=seed.REPO):
+                with patch.object(seed,'api',side_effect=AssertionError):
+                    self.assertEqual(dl.recover_lane('lane06',current,{'X'},None,{}),set())
+                    self.assertEqual(dl.recover_lane('base',old,{'X'},None,{}),set())
                 for j in [job,dict(job,conclusion='success',name='Root shell lane01')]:
                     with patch.object(seed,'api',side_effect=[run,j]):
                         with self.assertRaisesRegex(ValueError,'producer job'):
-                            dl.recover_lane('base',old,{'X'},None,{})
+                            dl.recover_lane('base',current,{'X'},None,{})
 
     def test_limit(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(root.os.environ,{'GITHUB_RUN_ATTEMPT':'1'}):

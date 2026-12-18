@@ -76,6 +76,21 @@ def unpack_hints(shell, plan, needed, dest):
     require(not left, ('missing hints', sorted(left)[:5]))
 
 
+def numeral_ids(data):
+    return sorted(set(map(int, re.findall(
+        rb'(?:prismNat|laneScratch|laneBytes)%\s*([0-9]+)', data))))
+
+
+def materialize_invoice(spec, path):
+    # Use the same three projections as Pair cap. totals verifies every
+    # generated integer against the digest recorded for this S2 invoice.
+    import rebuild
+    def column(name):
+        return (path / name).read_bytes()
+    for name, data in rebuild.pair.totals(spec, column):
+        (path / name).write_bytes(data)
+
+
 def store(out, archive, build, lane, names):
     """Only outputs from completed, checked invocations can enter a checkpoint."""
     hashes = {}
@@ -186,18 +201,29 @@ def prepare(work, plan, lane, build):
     for n in names:
         require(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', n) and not (r.BASE/'src'/(n+'.lean')).exists(), n)
         require(set(deps[n]) <= prior | deps.keys(), ('bad partition', n))
-    needed = set()
+    needed, d4 = set(), set()
     for n in names:
         source = (HERE/'s2' if m[n].get('s2') else
                   HERE/'graphs30' if m[n].get('graph') else SHELL/'src'/n[:2])
         data = checked(source/(n+'.lean'), m[n]['sha'])
         require(r.imports(data.decode()) == m[n]['imports'], ('import list', n))
-        require(sorted(set(map(int,re.findall(rb'prismNat%\s*([0-9]+)',data)))) ==
-                m[n]['literals'], ('literal list',n))
+        ids = m[n]['literals']
+        require(numeral_ids(data) == ids, ('literal list', n))
+        if 'invoice' in m[n]:
+            spec = m[n]['invoice']
+            first, count = spec['first'], spec['count']
+            require(m[n].get('s2') and ids == list(range(first, first+count+3))
+                    and [plan['hints'][str(k)] for k in ids[-3:]]
+                        == [[None,h] for h in spec['sums']], ('invoice', n))
         if n in prior:
             continue
         (src / (n + '.lean')).write_bytes(data)
-        needed.update(m[n]['literals'])
+        if m[n].get('s2'):
+            d4.update(ids[:-3] if 'invoice' in m[n] else ids)
+        else:
+            needed.update(ids)
+    if d4:
+        unpack_hints(SHELL, plan, d4, src / 'pair_model/hints')
     unpack_hints(SHELL, plan, needed, src / 'build/prism_hints')
     lean = Path(subprocess.check_output(['lake', 'env', 'lean', '--print-prefix'],
                 cwd=r.BASE, text=True).strip()) / 'bin/lean'
@@ -247,12 +273,16 @@ def batch(work, plan, lane, build):
         if solo or lane == 'end':
             pos = status['total'] - len(status['left']) + len(passed) + 1
             print(f"Starting {lane} {pos}/{status['total']} {n}", flush=True)
+        if 'invoice' in meta:
+            columns = work / 'src' / 'pair_model/hints'
+            env['PAIR_INVOICE_TMP'] = str(columns.resolve())
+            materialize_invoice(meta['invoice'], columns)
         target = work / 'out' / (n + '.olean')
         res = subprocess.run([status['lean'],'-j1','--tstack=131072','-o',target,n+'.lean'],
                              cwd=work/'src', env=env, text=True,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if res.returncode:
-            print(n, res.stdout[-5000:], flush=True)
+            print(n, res.stdout[:1600], res.stdout[-3400:], flush=True)
             res.check_returncode()
         audit(n, res.stdout, seed.targets_for(plan, n))
         passed.append(n)
