@@ -6,6 +6,21 @@ The supplemental build includes Root shell through 0.731624375 and the
 second moment and 40 registered graphs. The base project and its release
 build targets are unchanged.
 
+## Conditional optimality and uniqueness
+
+[N11Challenge](graphs40/N11Challenge.lean) defines `CompleteTarget` for every
+collision-free tuple of eleven points on the unit sphere. Equality of
+Coulomb energies with the candidate is equivalent to a single orthogonal
+map and a permutation. Reflections are included.
+
+[Complete731Pack40](graphs40/Complete731Pack40.lean) proves existence and
+uniqueness of the chart parameter and admissibility without graph assumptions.
+The final theorem `Thomson.N11Challenge.thomson_eleven_complete40` still
+requires the exclusions for G725 and G1155 (`Plain`) and G724 and G726
+(`RowsFor` with `SiteCuts`). Together they place every competitive tuple
+within the closed radius 1170599/1600000. Only this endpoint can enter the
+last band of the earlier uniqueness theorem, and the checked shell covers it.
+
 ## Graph pack 40
 
 [Global731Pack40](graphs40/Global731Pack40.lean) adds G426.
