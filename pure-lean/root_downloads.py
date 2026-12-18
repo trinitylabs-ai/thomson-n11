@@ -37,9 +37,9 @@ def available(run, commit):
 def select(rows, lane, lanes, attempt):
     """Return exact filenames for the most recent complete inputs and our own deltas."""
     require(lane in lanes and all(re.fullmatch(seed.LANE, s) for s in lanes), lane)
-    inputs = {'lean-pair': 'pair'}
+    inputs = {'lean-pair': 'pair', 'lean-graphs': 'graphs'}
     if lane == 'end':
-        inputs.update({'lean-graphs': 'graphs', 'lean-radius': 'radius', 'combo': 'join'})
+        inputs.update({'lean-radius': 'radius', 'combo': 'join'})
     need = lanes - {'end'} if lane == 'end' else {'base'} - {lane}
     result, exports = {}, {}
     for a in rows:

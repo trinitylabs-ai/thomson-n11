@@ -39,6 +39,17 @@ class Reuse(unittest.TestCase):
         self.assertEqual({k for k in old if new[k]!=old[k]},{'C','Result'})
         self.assertTrue(all(old[k]!=seed.module_keys(initial,'other',{})[k] for k in old))
 
+    def test_extend_entry(self):
+        initial = demo()
+        p = copy.deepcopy(initial)
+        p['modules']['Result']['targets'] = initial['targets']
+        p['entry'] = 'Joint30'
+        p['targets'] = initial['targets'] + ['new.theorem']
+        p['modules']['Joint30'] = dict(sha='x', imports=['Result'], literals=[], lane='end')
+        self.assertLessEqual(keys(initial).items(), keys(p).items())
+        p['modules']['Result']['targets'] = []
+        self.assertNotEqual(keys(initial)['Result'], keys(p)['Result'])
+
     def test_prior_commit(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp)
@@ -107,7 +118,7 @@ class Reuse(unittest.TestCase):
             final = dl.select(all_rows, 'end', lanes, 1)
             self.assertEqual(len(final), 6)
             self.assertEqual(final['inputs/join.tar.zst']['name'], 'combo')
-            self.assertEqual(len(dl.select(all_rows,'lane01',lanes,2)),462)
+            self.assertEqual(len(dl.select(all_rows,'lane01',lanes,2)),463)
             rows[-1]['workflow_run']['head_sha']='other'
             with self.assertRaisesRegex(ValueError,'origin'):
                 dl.available('22','sha')
@@ -115,11 +126,13 @@ class Reuse(unittest.TestCase):
     def test_select_latest_and_reject_duplicate(self):
         import root_downloads as dl
         rows=[dict(name=n) for n in ('lean-pair','checked-shell-base-2',
-              'checked-shell-base-1','root-lane09-1-0001','root-lane09-2-0002')]
+              'checked-shell-base-1','root-lane09-1-0001','root-lane09-2-0002','lean-graphs')]
         args = ['lane09',{'lane09','base','end'},2]
         selected=dl.select(rows,*args)
         self.assertEqual(selected['imports/checked-shell-base.tgz'], rows[1])
-        self.assertEqual(len(selected),3)
+        self.assertEqual(len(selected),4)
+        with self.assertRaisesRegex(ValueError, 'missing inputs'):
+            dl.select(rows[:-1],*args)
         with self.assertRaisesRegex(ValueError,'duplicate'):
             dl.select(rows+[rows[0]],*args)
 
@@ -156,6 +169,10 @@ class Reuse(unittest.TestCase):
                 root.batch(d,{'entry':'other'},'base',['id'])
                 self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],['T25','T26'])
                 status['seq'] = 1
+                graph = {'entry':'other', 'modules':{'T0':{'graph':True}}}
+                (d/'status.json').write_text(json.dumps(status))
+                root.batch(d,graph,'base',['id'])
+                self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],status['left'][1:])
                 (d/'status.json').write_text(json.dumps(status))
                 root.batch(d,{'entry':'other'},'end',['id'])
                 self.assertEqual(json.loads((d/'status.json').read_bytes())['left'],status['left'][5:])

@@ -147,7 +147,7 @@ def prepare(work, plan, lane, build):
     keys_root = seed.module_keys(plan, r.PLAN['lean_base'],
                                  {n:k for group in fingerprints.values() for n,k in group.items()})
     for s, keys in fingerprints.items():
-        if s != 'pair' and lane != 'end':
+        if s not in ('pair', 'graphs') and lane != 'end':
             continue
         hits = cache.eligible(checked_libs / s, keys, upstream)
         require(hits.keys() == keys.keys(), ('upstream', s, len(hits), len(keys)))
@@ -188,7 +188,8 @@ def prepare(work, plan, lane, build):
         require(set(deps[n]) <= prior | deps.keys(), ('bad partition', n))
     needed = set()
     for n in names:
-        data = checked(SHELL/'src'/n[:2]/(n+'.lean'), m[n]['sha'])
+        source = HERE/'graphs30' if m[n].get('graph') else SHELL/'src'/n[:2]
+        data = checked(source/(n+'.lean'), m[n]['sha'])
         require(r.imports(data.decode()) == m[n]['imports'], ('import list', n))
         require(sorted(set(map(int,re.findall(rb'prismNat%\s*([0-9]+)',data)))) ==
                 m[n]['literals'], ('literal list',n))
@@ -203,7 +204,7 @@ def prepare(work, plan, lane, build):
     require('version 4.29.1' in ver, ver)
     search = subprocess.check_output(['lake','env','printenv','LEAN_PATH'],
                                      cwd=r.BASE, text=True).strip()
-    paths = [out, checked_libs/'pair/out']
+    paths = [out, checked_libs/'pair/out', checked_libs/'graphs/out']
     if lane == 'end':
         shadow = work/'shadow'
         r.copy_imports(shadow/'CapCeil', r.BASE/'.lake/build/lib/lean/CapCeil')
@@ -212,7 +213,7 @@ def prepare(work, plan, lane, build):
             if q.is_symlink():
                 q.unlink()
             q.symlink_to(f)
-        paths.extend([shadow] + [checked_libs/s/'out' for s in ('join','graphs','radius')])
+        paths.extend([shadow] + [checked_libs/s/'out' for s in ('join','radius')])
     paths.extend((r.BASE/x).resolve() for x in search.split(os.pathsep) if x)
     (work/'keys.json').write_text(json.dumps({n:keys_root[n] for n in names}))
     status = {'seeded':len(seeded), 'resumed':len(resumed),'fresh':len(left),'lean': str(lean), 'search': os.pathsep.join(map(str, paths)),
@@ -237,9 +238,13 @@ def batch(work, plan, lane, build):
     passed = []
     limit, seconds = (5, 60) if lane == 'end' else (LIMIT, SECONDS)
     for n in status['left'][:limit]:
-        if lane == 'end':
+        graph = plan.get('modules', {}).get(n, {}).get('graph', False)
+        # Never risk a finished module on the next expensive graph check.
+        if graph and passed:
+            break
+        if graph or lane == 'end':
             pos = status['total'] - len(status['left']) + len(passed) + 1
-            print(f"Starting end {pos}/{status['total']} {n}", flush=True)
+            print(f"Starting {lane} {pos}/{status['total']} {n}", flush=True)
         target = work / 'out' / (n + '.olean')
         res = subprocess.run([status['lean'],'-j1','--tstack=131072','-o',target,n+'.lean'],
                              cwd=work/'src', env=env, text=True,
@@ -247,13 +252,13 @@ def batch(work, plan, lane, build):
         if res.returncode:
             print(n, res.stdout[-5000:], flush=True)
             res.check_returncode()
-        audit(n, res.stdout, plan['targets'] if n == plan['entry'] else [])
+        audit(n, res.stdout, seed.targets_for(plan, n))
         passed.append(n)
         if lane == 'end' and sys.platform == 'linux':
             import resource
             peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
             print(f"Checked {n}, batch peak child RSS {peak // 1024} MiB", flush=True)
-        if time.monotonic() - start >= seconds:
+        if graph or time.monotonic() - start >= seconds:
             break
     if not passed:
         done()
@@ -277,7 +282,7 @@ def finish(work, plan, lane, build):
     if lane == 'end':
         auditfile = work/'src'/'CheckShell.lean'
         auditfile.write_text('import '+plan['entry']+'\n'+''.join(
-            '#print axioms '+t+'\n' for t in plan['targets']))
+            '#print axioms '+t+'\n' for t in plan['targets']) + '#check ' + plan['targets'][-1] + '\n')
         result = subprocess.run([status['lean'],'-j1','--tstack=131072',auditfile.name],
             cwd=work/'src', env=dict(os.environ, LEAN_NUM_THREADS='1', LEAN_PATH=status['search']),
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)

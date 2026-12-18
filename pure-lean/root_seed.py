@@ -31,6 +31,14 @@ def digest(value):
                           separators=(',', ':')).encode()).hexdigest()
 
 
+def targets_for(plan, name):
+    # An earlier entry point may become an import of a new one. Keep its
+    # original axiom checks as part of the key even when the entry moves.
+    if name == plan['entry']:
+        return plan['targets']
+    return plan.get('modules', {}).get(name, {}).get('targets', [])
+
+
 def module_keys(plan, base, upstream):
     """Key inputs, never the enclosing commit, pack order, shard or batch ID."""
     m = plan['modules']
@@ -41,7 +49,7 @@ def module_keys(plan, base, upstream):
         v = m[n]
         hints = [[i,plan['hints'][str(i)]] for i in v['literals']]
         edges = [[d, keys[d] if d in m else upstream.get(d,common)] for d in v['imports']]
-        checks = plan['targets'] if n == plan['entry'] else []
+        checks = targets_for(plan, n)
         keys[n] = digest([common,n,v['sha'],edges,hints,checks])
     return keys
 

@@ -2,17 +2,37 @@
 
 This branch collects the completed pair cap, covering radius and Delaunay
 graph work on top of revision `8e793e7d6a3475b97df80b35b3e365277f9e4783`.
-The separate root shell development is excluded. The base project and its
-release build targets are unchanged.
+The supplemental build includes Root shell through 0.731624375 and the
+30-graph proof. The base project and its release build targets are unchanged.
 
-## Scope
+## Combined result
+
+[Graph30Joint](graphs30/Graph30Joint.lean) imports the shell and [Pack30](graphs30/Pack30.lean).
+`Thomson.Graph18.Joined.global_after30` requires the closed
+root band [1170599/1600000, 37/50] and `GraphObligations remaining14`.
+It uses the pair and covering bounds and does not invoke the 46 conditional
+face inequalities in the older interface.
+
+* Fourteen graphs are impossible under registration (the original twelve plus G126 and G530).
+* Sixteen graphs have strict energy bounds (G99, G100, G127, G171, G191, G265, G266,
+  G269, G272, G438, G460, G610, G631, G634, G702 and G964).
+* The remaining graph IDs are 172, 257, 426, 486, 682, 724, 725, 726, 727, 853,
+  854, 963, 1155 and 1169. The partition and reduction are checked in Lean.
+
+The CI plan adds 36 graph sources and one joint module. Their shared
+dependencies are checked in the base job. Twelve parallel jobs check the
+independent imports, and the last job checks Pack25, Pack29, Pack30 and
+Graph30Joint. Each new graph module has an individual checkpoint. The
+final import checks 16 declarations including the nine prior targets.
+
+## Earlier interfaces
 
 | Entry point | Result and assumptions |
 | --- | --- |
 | [PairOnly](../pair-cap/core/PairOnly.lean) | `Thomson.Radix.PairPaid.prices` supplies the physical prices. For collision-free, stationary unit configurations with energy at most `comparisonU`, every distinct pair has dot product strictly below 5667263/10000000. |
 | [Ceilings](src/CapCeil/Ceilings.lean) and [RadiusFinal](src/RadiusFinal.lean) | The nine covering windows certify `physical_rows`. For the same competitors the covering radius exists and is strictly below 103/2 degrees. Window 8 reuses the base proof. |
 | [Next](src/Next.lean) | `Thomson.Graph18.twelve_closed` excludes the registered cells for IDs 0, 18, 20, 45, 78, 79, 101, 259, 260, 271, 962 and 966, subject to the physical registration assumptions. |
-| [Link18](src/Link18.lean) | The shared dual for 13 more graphs depends on 46 face support inequalities. These graphs remain conditional. |
+| [Link18](src/Link18.lean) | The older shared dual for 13 graphs requires 46 face support inequalities. Pack30 supersedes this route. |
 | [Joint](Joint.lean) | `Thomson.Price13.global_after_caps` supplies both cap inputs to the graph assembly. Its hypotheses still include the root bands, 46 face inequalities and the other 19 graphs. |
 
 These results do not constitute an unconditional pure Lean proof of the global theorem. The axiom checks apply to the displayed declarations. Some unrelated declarations in the original base project use native computation. The nine early graph helper modules are also checked individually. Their declarations occur in consolidated form in GraphSeven and should not be imported alongside it.
@@ -95,9 +115,9 @@ outside the core and within this radius. The conditional global implication
 band [1170599/1600000, 37/50], the 46 face support inequalities and the
 remaining graph groups of 4, 11 and 4.
 
-The [successful 0.69 run](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50140508332)
-provides the pinned predecessor. Its module keys match 5,430 modules in
-this closure. The other 1,931 include the updated adapter. The CI logs
+The [successful 0.731624375 run](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50192352151)
+provides the pinned predecessor. Its module keys match all 7,361 Root
+modules including ShellJoint. The CI logs
 report actual reuse and repeat the axiom checks after the final import.
 
 The supplemental workflow first verifies the unchanged upstream groups.
@@ -109,15 +129,7 @@ literals and the compressed streams. Only the inputs required by a job
 are unpacked. Lean 4.29.1 checks the proof terms. The last job imports the
 checked join and repeats the exported axiom checks even on a full hit.
 
-The 0.731624375 recovery uses the 13 completed producer jobs of
-[run 50153957991](https://github.com/trinitylabs-ai/thomson-n11/actions/runs/50153957991).
-The recovery pin requires the identical plan, successful individual jobs,
-matching module keys and matching archive and object hashes. The interrupted
-end job supplies no cross-run objects. The end job reuses the successful
-0.69 pin and builds the remaining modules on Ubuntu 24.04. Remove
-`recovery_731.json` when advancing the predecessor after a successful join.
-
-* On a runner timeout, use **Re-run failed jobs**. The end job checkpoints
+* On a runner timeout, use **Re-run failed jobs**. For non-graph modules the end job checkpoints
   after 5 modules or 60 seconds. The other jobs checkpoint after 25 modules
   or 240 seconds. Both stop at the first module boundary reaching either
   limit. A failed or incomplete invocation never
