@@ -3,10 +3,24 @@
 This branch collects the completed pair cap, covering radius and Delaunay
 graph work on top of revision `8e793e7d6a3475b97df80b35b3e365277f9e4783`.
 The supplemental build includes Root shell through 0.731624375 and the
-second moment and 31 registered graphs. The base project and its release
+second moment and 32 registered graphs. The base project and its release
 build targets are unchanged.
 
-## Integrated theorem at radius 1170599/1600000
+## Graph pack 32
+
+[Global731Pack32](graphs32/Global731Pack32.lean) adds G486.
+[Pack32](graphs32/Pack32.lean) checks the partition into 32 certified
+and 12 remaining graphs. The conditional theorem uses the same S₂,
+pure covering rows and closed root band through 1170599/1600000.
+Every new graph module is saved separately.
+
+For G486, the shared price banks precede the independent face proofs.
+The 37 `Fine.replay` checks run separately. The other 17 faces reuse
+the polar proofs in five groups. Only the import boundaries have changed.
+[AfterVerifiedGraphs](graphs32/AfterVerifiedGraphs.lean) subtracts a
+verified set of registered cells from the three earlier graph hypotheses.
+
+## Initial S₂ theorem at radius 1170599/1600000
 
 [Global731Pure](s2/Global731Pure.lean) supplies the previously conditional
 covering rows using [Ceilings](src/CapCeil/Ceilings.lean). It imports the

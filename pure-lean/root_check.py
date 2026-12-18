@@ -203,7 +203,10 @@ def prepare(work, plan, lane, build):
         require(set(deps[n]) <= prior | deps.keys(), ('bad partition', n))
     needed, d4 = set(), set()
     for n in names:
-        source = (HERE/'s2' if m[n].get('s2') else
+        pack = m[n].get('pack')
+        require(pack is None or (type(pack) is int and 32 <= pack <= 44 and m[n].get('graph')), n)
+        source = (HERE/f'graphs{pack}' if pack is not None else
+                  HERE/'s2' if m[n].get('s2') else
                   HERE/'graphs30' if m[n].get('graph') else SHELL/'src'/n[:2])
         data = checked(source/(n+'.lean'), m[n]['sha'])
         require(r.imports(data.decode()) == m[n]['imports'], ('import list', n))
