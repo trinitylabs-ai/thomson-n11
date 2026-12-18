@@ -27,7 +27,8 @@ runs:
     - name: Accelerate regenerated four-site numerals
       if: env.ROOT_LANE == 'lane06' || env.ROOT_LANE == 'lane07' || env.ROOT_LANE == 'lane08'
       shell: bash
-      run: python3 -m pip install --only-binary=:all: gmpy2
+      run: |
+        python3 -m pip install --only-binary=:all: gmpy2
     - name: Restore and validate dependency closure
       shell: bash
       env:
