@@ -3,8 +3,16 @@
 This branch collects the completed pair cap, covering radius and Delaunay
 graph work on top of revision `8e793e7d6a3475b97df80b35b3e365277f9e4783`.
 The supplemental build includes Root shell through 0.731624375 and the
-second moment and 34 registered graphs. The base project and its release
+second moment and 35 registered graphs. The base project and its release
 build targets are unchanged.
+
+## Graph pack 35
+
+[Global731Pack35](graphs35/Global731Pack35.lean) adds G854.
+[Pack35](graphs35/Pack35.lean) checks the partition into 35 certified
+and 9 remaining graphs. The conditional theorem uses the same S₂,
+pure covering rows and closed root band through 1170599/1600000.
+Every new graph module is saved separately.
 
 ## Graph pack 34
 
