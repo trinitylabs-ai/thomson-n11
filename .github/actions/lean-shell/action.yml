@@ -37,6 +37,27 @@ runs:
         done
         df -h "$RUNNER_TEMP"
         python3 -Bu pure-lean/root_check.py prepare
+    - name: Reserve temporary swap for the final Lean imports
+      if: env.ROOT_LANE == 'end' && runner.environment == 'github-hosted'
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Only this disposable Ubuntu runner. Keep its existing swap and leave
+        # at least 16 GiB on the volume for objects, checkpoints and logs.
+        free -m
+        df -h /var/tmp
+        available=$(df -B1 --output=avail /var/tmp | tail -1)
+        extra=$((available / 1073741824 - 16))
+        if (( extra > 44 )); then extra=44; fi
+        if (( extra > 0 )); then
+          swapfile=$(sudo mktemp /var/tmp/lean-root-swap.XXXXXXXX)
+          sudo fallocate -l "${extra}G" "$swapfile"
+          sudo mkswap "$swapfile"
+          sudo swapon "$swapfile"
+        fi
+        free -m
+        swapon --show
+        echo "MIMALLOC_PURGE_DELAY=0" >> "$GITHUB_ENV"
     - if: env.ROOT_DONE != 'yes'
       uses: ./.github/actions/lean-shell/group
     - if: env.ROOT_DONE != 'yes'

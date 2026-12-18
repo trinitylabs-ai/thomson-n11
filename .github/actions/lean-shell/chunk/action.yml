@@ -6,7 +6,13 @@ runs:
     - name: Check one bounded batch of Lean modules
       id: compile
       shell: bash
-      run: python3 -Bu pure-lean/root_check.py batch
+      run: |
+        if [[ "$ROOT_LANE" == end ]]; then
+          vmstat -w -S M 20 &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+        fi
+        python3 -Bu pure-lean/root_check.py batch
     - uses: actions/upload-artifact@v4
       if: steps.compile.outputs.label != ''
       with:
