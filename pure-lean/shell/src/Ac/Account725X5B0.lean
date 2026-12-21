@@ -1,0 +1,62 @@
+import PrismLiteral
+import HarmonicRecord
+import PairModelIdealChunk
+import Stack725Done
+namespace Thomson.Radix.Fan.Pay725
+set_option maxHeartbeats 26000000
+set_option maxRecDepth 35000
+namespace P5_0
+def v : List UV := [
+  bottle 36 (prismNat% 85063262),
+  bottle 36 (prismNat% 85063263),
+  bottle 36 (prismNat% 85063264),
+  bottle 30 (prismNat% 85063265)]
+def w : List Nat := [
+  (prismNat% 85063266),
+  (prismNat% 85063267),
+  (prismNat% 85063268),
+  (prismNat% 85063269)]
+def cost : Vec := Ideal.unpack 337 25 (prismNat% 85063270) ++
+  Ideal.unpack 337 25 (prismNat% 85063271) ++
+  Ideal.unpack 337 25 (prismNat% 85063272) ++
+  Ideal.unpack 337 25 (prismNat% 85063273) ++
+  Ideal.unpack 337 25 (prismNat% 85063274) ++
+  Ideal.unpack 338 25 (prismNat% 85063275) ++
+  Ideal.unpack 339 25 (prismNat% 85063276) ++
+  Ideal.unpack 337 25 (prismNat% 85063277) ++
+  Ideal.unpack 334 1 0x272e80f404537580475cde1c00cdaeb45e88e6ecd3337c76d19430f9f3a84a4b34d9c558b82a91001b20
+theorem matched : tests Trace725.result 5 0 v = true := by decide +kernel
+theorem orbit : fits ((all4 5).drop 0) v w = true := by decide +kernel
+theorem invoice : paid v w cost = true := by decide +kernel
+theorem receipt : Passage Trace725.result 5 0 4 cost :=
+  Passage.unit matched orbit invoice (by decide +kernel)
+end P5_0
+namespace P5_4
+def v : List UV := [
+  bottle 24 (prismNat% 85063278),
+  bottle 18 (prismNat% 85063279),
+  bottle 36 (prismNat% 85063280),
+  bottle 36 (prismNat% 85063281),
+  bottle 36 (prismNat% 85063282)]
+def w : List Nat := [
+  0x3948c0d94012d92dc0d90d70b60c30b62b20014ec0393090d92bd2d91fc0d90810b60780b61d200134c0391fe0391d70d915c0d904b0b60480b61320012260391460391330d90d70d90290b60280b60c300115d03934d0d92c82d91e60d908c0b60780b61d20093960392270d91dd2d91460d90510b60480b613200925e03915e0391372d90d70d902b0b60280b60c30091820390d70390c40d908c0d90170b60160b60780010ed0392600d91e82d913b2d90510b60480b61320092740391830d913d2d90cc0d90310b60280b60c300918e0390ee0390c82d90810d90190b60160b60780090f203908c0390792d90510d900c0b600b0b604800908d0b91910d91482d90c62d902b0b60280b60c30d91940b90f40d90ce2d907b2d90190b60160b60780090ff0b908e03907d2d904b0d900e0b600b0b60480090930b90510390492d902b0d90060b60050b60280090521b90f40d90d92d90792d90170b60160b60780d90f50b90950d90832d90492d900c0b600b0b60480d90960b905303904d2d90292d90060b60050b60280390560b902b0390292d90170d90030b60020b601600902c1b908e0d908e0b60480b600b0b600b0b60480d908e1b90530d90530b60280b60050b60050b60280d90530b902d03902d0b60160b60020b60020b601603902d0b90170390170b600b0b60010b60010b600b039017,
+  0x3933f0d92b52d92dc0d904b0b60480b62b20093410392210d91d32d91fc0d90290b60280b61d200922203915c0091320d915c0090160b60160b613200115c0b92270d91d52d91e60d902b0b60280b61d200922a0b915e0d91332d91460d90170b60160b613200915f0b90d70090c32d90d700900b0b600b0b60c30090d70b91650d91352d913b0d90190b60160b61320091680b90d90d90c42d90cc0d900c0b600b0b60c30090da0b90810090782d90810090050b60050b60780090810b90e00d90c62d90c60d900e0b600b0b60c30090e30b90830d90792d907b0d90060b60050b60780090840b904b0090482d904b0090020b60020b604800904b1b90830d907b2d90792d90060b60050b60780d90840b904d0d90492d90490d90030b60020b604800904e0b90290090282d90290090010b60010b60280090291b904b0d904b0b60480b60020b60020b60480d904b1b90290d90290b60280b60010b60010b60280d902902d0160090160b60160000000000000b6016009016,
+  (prismNat% 85063283),
+  (prismNat% 85063284),
+  (prismNat% 85063285)]
+def cost : Vec := Ideal.unpack 336 25 (prismNat% 85063286) ++
+  Ideal.unpack 337 25 (prismNat% 85063287) ++
+  Ideal.unpack 338 25 (prismNat% 85063288) ++
+  Ideal.unpack 339 25 (prismNat% 85063289) ++
+  Ideal.unpack 339 25 (prismNat% 85063290) ++
+  Ideal.unpack 339 25 (prismNat% 85063291) ++
+  Ideal.unpack 338 25 (prismNat% 85063292) ++
+  Ideal.unpack 339 25 (prismNat% 85063293) ++
+  Ideal.unpack 339 19 (prismNat% 85063294)
+theorem matched : tests Trace725.result 5 4 v = true := by decide +kernel
+theorem orbit : fits ((all4 5).drop 4) v w = true := by decide +kernel
+theorem invoice : paid v w cost = true := by decide +kernel
+theorem receipt : Passage Trace725.result 5 4 9 cost :=
+  Passage.unit matched orbit invoice (by decide +kernel)
+end P5_4
+end Thomson.Radix.Fan.Pay725
