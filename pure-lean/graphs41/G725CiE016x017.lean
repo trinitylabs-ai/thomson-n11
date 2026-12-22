@@ -1,5 +1,5 @@
 import PrismLiteral
-import DenStandardLut
+import DenStandardBridge
 import Fast64
 import HornerMerge
 import HornerFastSame
